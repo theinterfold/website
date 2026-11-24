@@ -122,12 +122,20 @@ export function SiteMobileHeader({
             {/* Auction removed from the menu after Auction 2 closed. /fold-auction is
                 still live and still the claim route — reachable by direct link only. */}
             <a
+              className={titleClass}
+              href="/use-cases"
+              onClick={() => setIsMenuOpen(false)}
+              style={{ ...twoWordTitleStyle, animationDelay: "240ms" }}
+            >
+              <span>Use Cases</span>
+            </a>
+            <a
 
               className={titleClass}
               href="/participate"
 
               onClick={() => setIsMenuOpen(false)}
-              style={{ ...titleStyle, animationDelay: "240ms" }}
+              style={{ ...titleStyle, animationDelay: "320ms" }}
             >
               <span>Participate</span>
             </a>
@@ -138,7 +146,7 @@ export function SiteMobileHeader({
               className={`relative inline-flex items-baseline ${titleClass}`}
 
               onClick={() => setIsNetworkOpen((current) => !current)}
-              style={{ ...twoWordTitleStyle, animationDelay: "320ms" }}
+              style={{ ...twoWordTitleStyle, animationDelay: "400ms" }}
               type="button"
             >
               <span>Network Alpha</span>

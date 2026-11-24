@@ -21,6 +21,7 @@ This file covers the main website and points to official resources. The document
 - [Architecture](https://docs.theinterfold.com/learn/architecture): On-chain contracts and off-chain services.
 - [Cryptography](https://docs.theinterfold.com/learn/cryptography): Threshold encryption, distributed key generation and cryptographic proofs.
 - [Use cases](https://docs.theinterfold.com/learn/use-cases): Application examples and their constraints.
+- [Use cases overview](https://www.theinterfold.com/use-cases): Plain-language summary of current and prospective applications; the documentation above covers their constraints.
 
 ## Build and participate
 

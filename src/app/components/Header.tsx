@@ -22,6 +22,7 @@ export function Header({
   // with continuous hit areas between links.
   const navLinkClass = "site-header-link interfold-top-nav-link group";
   const externalNavLinkClass = "site-header-link group";
+  const useCasesLinkClass = `${navLinkClass} ${activePath === "use-cases" ? "is-active" : ""}`;
   const participateLinkClass = `${navLinkClass} ${activePath === "participate" ? "is-active" : ""}`;
 
   return (
@@ -43,6 +44,9 @@ export function Header({
               <a className={externalNavLinkClass} href="https://blog.theinterfold.com/">
                 <span>Blog</span>
                 <ExternalArrowSlide className="site-nav-arrow" rowClassName="site-nav-arrow-row" />
+              </a>
+              <a aria-current={activePath === "use-cases" ? "page" : undefined} className={useCasesLinkClass} href="/use-cases">
+                <span>Use Cases</span>
               </a>
               <a aria-current={activePath === "participate" ? "page" : undefined} className={participateLinkClass} href="/participate">
                 <span>Participate</span>
