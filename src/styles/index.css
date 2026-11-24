@@ -493,3 +493,81 @@ html.interfold-transition-content-enter .interfold-page-transition > main > :not
     transform: none;
   }
 }
+
+/* Use Cases explainer diagrams (UseCasesPage.tsx). Line work draws on and
+   accents pop in when an explainer opens; the flow and pulse only run while
+   it is open. */
+.uc-tip .uc-tip-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.uc-tip .uc-tip-pop {
+  opacity: 0;
+  transform: scale(0.55);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+}
+.uc-tip .uc-tip-flow {
+  stroke-dasharray: 0 100;
+  animation: uc-tip-flow linear infinite;
+  animation-play-state: paused;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.45s;
+}
+.uc-tip .uc-tip-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: uc-tip-pulse ease-in-out infinite;
+  animation-play-state: paused;
+}
+.uc-tip:hover .uc-tip-line,
+.uc-tip:focus-within .uc-tip-line,
+.uc-tip[data-open] .uc-tip-line {
+  stroke-dashoffset: 0;
+}
+.uc-tip:hover .uc-tip-pop,
+.uc-tip:focus-within .uc-tip-pop,
+.uc-tip[data-open] .uc-tip-pop {
+  opacity: 1;
+  transform: scale(1);
+}
+.uc-tip:hover .uc-tip-flow,
+.uc-tip:focus-within .uc-tip-flow,
+.uc-tip[data-open] .uc-tip-flow {
+  opacity: 1;
+  animation-play-state: running;
+}
+.uc-tip .uc-tip-chip {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.uc-tip:hover .uc-tip-chip,
+.uc-tip:focus-within .uc-tip-chip,
+.uc-tip[data-open] .uc-tip-chip {
+  opacity: 1;
+  transform: none;
+}
+.uc-tip:hover .uc-tip-pulse,
+.uc-tip:focus-within .uc-tip-pulse,
+.uc-tip[data-open] .uc-tip-pulse {
+  animation-play-state: running;
+}
+@keyframes uc-tip-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+@keyframes uc-tip-pulse {
+  0%, 100% { transform: scale(0.7); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-tip .uc-tip-line { stroke-dashoffset: 0; transition: none; }
+  .uc-tip .uc-tip-pop { opacity: 1; transform: none; transition: none; }
+  .uc-tip .uc-tip-flow { display: none; }
+  .uc-tip .uc-tip-pulse { animation: none; }
+  .uc-tip .uc-tip-chip { opacity: 1; transform: none; transition: none; }
+}
