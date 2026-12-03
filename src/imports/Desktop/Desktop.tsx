@@ -1697,7 +1697,7 @@ function Frame13() {
 }
 
 export function DesktopFooter() {
-  return <SiteFooter Reveal={ScrollFadeIn} />;
+  return <SiteFooter />;
 }
 
 function Frame32() {
