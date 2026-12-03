@@ -33,6 +33,24 @@ if (sync) {
   console.info(`[header] Governance destination: ${governance}`);
 }
 
+const dashboardFlag = process.argv.indexOf("--dashboard-root");
+let dashboardTarget = process.env.INTERFOLD_DASHBOARD_ROOT;
+if (dashboardFlag >= 0) {
+  dashboardTarget = process.argv[dashboardFlag + 1];
+  if (!dashboardTarget || dashboardTarget.startsWith("--")) throw new Error("--dashboard-root requires a Dashboard package path");
+} else if (sync && !dashboardTarget) {
+  try {
+    dashboardTarget = JSON.parse(await readFile(resolve(root, ".interfold-design.local.json"), "utf8")).dashboardRoot;
+  } catch (error: any) { if (error.code !== "ENOENT") throw error; }
+}
+let dashboardVendor: string | undefined;
+if ((sync || dashboardFlag >= 0) && dashboardTarget) {
+  const dashboard = await realpath(resolve(root, dashboardTarget));
+  const pkg = JSON.parse(await readFile(resolve(dashboard, "package.json"), "utf8"));
+  if (pkg.name !== "@interfold/dashboard") throw new Error(`Not an Interfold Dashboard package: ${dashboard}`);
+  dashboardVendor = resolve(dashboard, "src/vendor/site-header");
+}
+
 const result = await Bun.build({
   entrypoints: [resolve(source, "index.tsx"), resolve(source, "motion.tsx")],
   outdir: output,
@@ -47,6 +65,8 @@ const files = new Map<string, string>();
 for (const artifact of result.outputs) files.set(basename(artifact.path), await artifact.text());
 for (const [from, to] of [["styles.css", "styles.css"], ["types.d.ts", "index.d.ts"], ["motion.types.d.ts", "motion.d.ts"], ["pageNavigation.js", "pageNavigation.js"], ["pageNavigation.d.ts", "pageNavigation.d.ts"]])
   files.set(to, await readFile(resolve(source, from), "utf8"));
+for (const name of ["footer.css", "footerMotion.js"]) files.set(name, await readFile(resolve(source, name), "utf8"));
+files.set("styles.css", files.get("styles.css") + "\n" + files.get("footer.css"));
 files.set("package.json", JSON.stringify({
   name: "@interfold/site-header", version: "1.0.0", private: true,
   type: "module", main: "index.js", types: "index.d.ts",
@@ -79,5 +99,10 @@ if (vendor) {
   release.set("README.md", await readFile(resolve(root, "packages/site-header/README.md"), "utf8"));
   await distribute(vendor, release);
   await distribute(resolve(vendor, "../../public/brand"), symbolAssets);
+}
+if (dashboardVendor) {
+  await distribute(dashboardVendor, files);
+  await distribute(resolve(dashboardVendor, "../../../public/brand"), symbolAssets);
+  console.info(`[header] Dashboard distribution: ${dashboardVendor}`);
 }
 console.info(`[header] ${check ? "Verified" : "Built"} canonical release${vendor ? " and Governance distribution" : ""}.`);

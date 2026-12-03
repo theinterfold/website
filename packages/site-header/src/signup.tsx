@@ -39,7 +39,7 @@ const GHOST_FRAME_COLOR_STYLES = `
   }
 `;
 
-export function GhostSignupForm({ className = "" }: { className?: string }) {
+export function GhostSignupForm({ className = "", label = "Updates" }: { className?: string; label?: string }) {
   const embedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -151,7 +151,7 @@ export function GhostSignupForm({ className = "" }: { className?: string }) {
 
   return (
     <div className={`interfold-ghost-signup ${className}`}>
-      <p className="site-footer-label interfold-ghost-signup__label">Updates</p>
+      <p className="site-footer-label interfold-ghost-signup__label">{label}</p>
       <div
         className="interfold-ghost-signup__embed"
         ref={embedRef}

@@ -17,18 +17,22 @@ test("header sync requires an explicit valid checkout and check mode never write
     mkdirSync(join(governance, "app"), { recursive: true });
     copyFileSync(resolve(import.meta.dir, "build-site-header.ts"), join(website, "scripts/build-site-header.ts"));
     copyFileSync(resolve(import.meta.dir, "header-release.cjs"), join(website, "scripts/header-release.cjs"));
-    for (const name of ["index.tsx", "motion.tsx", "pageNavigation.js"]) writeFileSync(join(source, name), "export const value = 1;\n");
+    for (const name of ["index.tsx", "motion.tsx", "pageNavigation.js", "footerMotion.js"]) writeFileSync(join(source, name), "export const value = 1;\n");
     for (const name of ["types.d.ts", "motion.types.d.ts", "pageNavigation.d.ts"]) writeFileSync(join(source, name), "export declare const value: number;\n");
+    writeFileSync(join(source, "footer.css"), ".footer-a { width: 100%; }");
     writeFileSync(join(source, "styles.css"), ":root { --width: 1440px; }\n");
     writeFileSync(join(website, "packages/site-header/README.md"), "Canonical header\n");
     writeFileSync(join(governance, "app/package.json"), JSON.stringify({ name: "CRISPVoting" }));
     writeFileSync(join(governance, "DESIGN.md"), "Product rules\n");
-    const env = { ...process.env }; delete env.INTERFOLD_GOVERNANCE_ROOT;
+    const env = { ...process.env }; delete env.INTERFOLD_GOVERNANCE_ROOT; delete env.INTERFOLD_DASHBOARD_ROOT;
     const run = (...args: string[]) => spawnSync(process.execPath, [join(website, "scripts/build-site-header.ts"), "--sync-governance", ...args], { env, encoding: "utf8" });
     expect(run().status).not.toBe(0);
     expect(existsSync(join(website, "packages/site-header/lib"))).toBe(false);
     expect(existsSync(join(governance, "app/vendor"))).toBe(false);
-    writeFileSync(join(website, ".interfold-design.local.json"), JSON.stringify({ governanceRoot: "../Governance" }));
+    const dashboard = join(root, "Dashboard");
+    mkdirSync(dashboard);
+    writeFileSync(join(dashboard, "package.json"), JSON.stringify({ name: "@interfold/dashboard" }));
+    writeFileSync(join(website, ".interfold-design.local.json"), JSON.stringify({ governanceRoot: "../Governance", dashboardRoot: "../Dashboard" }));
     expect(run().status).toBe(0);
     const verify = () => verifyHeader({
       releaseRoot: join(governance, "app/vendor/site-header"),
@@ -36,6 +40,17 @@ test("header sync requires an explicit valid checkout and check mode never write
       sourceRoot: join(website, "packages/site-header"),
     });
     expect(verify).not.toThrow();
+    expect(() => verifyHeader({
+      releaseRoot: join(dashboard, "src/vendor/site-header"),
+      assetsRoot: join(dashboard, "public/brand"),
+      sourceRoot: join(website, "packages/site-header"),
+    })).not.toThrow();
+    expect(run("--dashboard-root", "../Governance").status).not.toBe(0);
+    const dashboardMotion = join(dashboard, "src/vendor/site-header/footerMotion.js");
+    writeFileSync(dashboardMotion, "// stale");
+    expect(run("--check").status).not.toBe(0);
+    expect(readFileSync(dashboardMotion, "utf8")).toBe("// stale");
+    expect(run().status).toBe(0);
     const compiled = join(governance, "app/vendor/site-header/index.js");
     const original = readFileSync(compiled, "utf8");
     writeFileSync(compiled, original + "\n// local fork");
