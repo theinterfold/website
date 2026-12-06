@@ -1,11 +1,11 @@
 
   import { createRoot, hydrateRoot } from "react-dom/client";
   import App from "./app/App.tsx";
-  import { auctionHeroSources, homeHeroSources, participateHeroSources, preloadHeroImage } from "./app/components/HeroImage.tsx";
+  import { auctionHeroSources, homeHeroSources, participateHeroSources, preloadHeroImage, useCasesHeroSources } from "./app/components/HeroImage.tsx";
   import "./styles/index.css";
 
   const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-  const hero = path === "" ? homeHeroSources : path === "participate" ? participateHeroSources : path === "fold-auction" ? auctionHeroSources : null;
+  const hero = path === "" ? homeHeroSources : path === "participate" ? participateHeroSources : path === "use-cases" ? useCasesHeroSources : path === "fold-auction" ? auctionHeroSources : null;
   if (hero) preloadHeroImage(hero);
 
   const root = document.getElementById("root")!;

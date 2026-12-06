@@ -9,6 +9,7 @@ import { FoldAuctionPage } from './FoldAuctionPage';
 import { MobileVersion } from './MobileVersion';
 import { SiteMobileHeader } from './SiteMobileHeader';
 import { ParticipatePage } from './ParticipatePage';
+import { UseCasesPage } from './UseCasesPage';
 import { HeroImage, auctionHeroSources, homeHeroSources, participateHeroSources } from './HeroImage';
 
 import { findRoute } from '../../../seo/routes.mjs';
@@ -354,16 +355,17 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
   const isFoldAuction = route?.key === 'auction';
   const isAuctionLegal = route?.key === 'auction-legal';
   const isWebsiteLegal = route?.key === 'privacy' || route?.key === 'terms';
+  const isUseCases = route?.key === 'use-cases';
   const isNotFound = !route;
   const headerBackgroundPath = heroOverlay?.page ?? routePath;
-  const sharedHeader = (isParticipate || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)) ? (
+  const sharedHeader = (isParticipate || isUseCases || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)) ? (
     <div className={isHome ? 'hidden md:contents' : 'contents'}>
     <Header
       activePath={isAuctionLegal ? 'fold-auction' : routePath}
-      backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
+      backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'use-cases' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
       desktopPositionClassName="md:fixed md:left-0 md:top-0"
       showDesktop={!isMobile}
-      showMobile={isParticipate || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)}
+      showMobile={isParticipate || isUseCases || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)}
     />
     </div>
   ) : null;
@@ -396,6 +398,15 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       <>
         {sharedHeader}
         <WebsiteLegalPage page={routePath} />
+      </>
+    );
+  }
+
+  if (isUseCases) {
+    return (
+      <>
+        {sharedHeader}
+        <UseCasesPage />
       </>
     );
   }

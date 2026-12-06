@@ -8,6 +8,7 @@ export const SITE = {
 
 export const ROUTES = [
   { key: 'home', path: '/', title: 'The Interfold · Infrastructure for Confidential Coordination', description: SITE.description },
+  { key: 'use-cases', path: '/use-cases', title: 'Use Cases · The Interfold', description: 'How The Interfold turns private inputs into shared outcomes: auctions, voting, credit scoring, cross-border research, personal data and agent coordination.' },
   { key: 'participate', path: '/participate', title: 'Participate · The Interfold', description: 'Run a ciphernode, build applications on private inputs and verifiable outcomes, or partner with The Interfold on a pilot.' },
   { key: 'auction', path: '/fold-auction', title: 'FOLD Auctions · The Interfold', description: 'Official information, links and terms for the FOLD auctions on The Interfold.' },
   { key: 'auction-legal', path: '/auction/legal', title: 'FOLD Auction Legal · The Interfold', description: 'Important information and terms governing participation in the FOLD auction.' },
