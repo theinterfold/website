@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInView } from "motion/react";
 import { ExecutionFlowTuner, SHOW_EXECUTION_FLOW_TUNER } from "./ExecutionFlowTuner";
 
@@ -28,8 +28,10 @@ function subscribeReducedMotion(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-// Hydration must start with the same SVG as the server. CSS applies the
-// reduced-motion appearance immediately; React then omits the live gradients.
+// Render just the drawing for SSR and hydration. Both responsive layouts are
+// present then, but only the one reaching the reveal needs animated paint.
+export const ExecutionFlowPaint = createContext(false);
+
 export function useExecutionFlowReducedMotion() {
   return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, getServerReducedMotionSnapshot);
 }
@@ -320,17 +322,26 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
 
     // Nodes come in on the beat the pen reaches them, keyed to their route's own
     // timeline so they inherit the same easing the run does.
+    // Every node uses the same four-unit samples. Read the SVG geometry
+    // once per reveal, after the spurs have been assigned to their routes.
+    const samples = routes.map((route) => {
+      const points: DOMPoint[] = [];
+      for (let travelled = 0; travelled <= route.length; travelled += 4) {
+        points.push(pointAt(route, travelled));
+      }
+      return { route, points };
+    });
     for (const node of Array.from(svg.querySelectorAll<SVGPathElement>("path:not([stroke])"))) {
       const box = node.getBBox();
       const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       let best: { at: number; route: Route } | null = null;
       let bestDistance = Infinity;
-      for (const route of routes) {
-        for (let travelled = 0; travelled <= route.length; travelled += 4) {
-          const gap = distance(pointAt(route, travelled), centre);
+      for (const { route, points } of samples) {
+        for (const [index, point] of points.entries()) {
+          const gap = distance(point, centre);
           if (gap < bestDistance) {
             bestDistance = gap;
-            best = { at: travelled / route.length, route };
+            best = { at: (index * 4) / route.length, route };
           }
         }
       }
@@ -392,7 +403,9 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
       className={["relative", isHeld ? "interfold-execution-flow-draw" : "", className].filter(Boolean).join(" ")}
       ref={ref}
     >
-      {children}
+      <ExecutionFlowPaint.Provider value={isInView && !shouldReduceMotion}>
+        {children}
+      </ExecutionFlowPaint.Provider>
       {SHOW_EXECUTION_FLOW_TUNER ? <ExecutionFlowTuner /> : null}
     </div>
   );

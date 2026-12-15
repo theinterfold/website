@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { NetworkStrip } from "./NetworkStrip";
 import { participationPaths } from "./participationPaths";
 import { BUTTON_SIZE, SUPPORTING_LINE, TITLE_BLOCK_GAP } from "./titleBlock";
@@ -210,10 +210,18 @@ const mobileLogos = [
   { href: "https://www.encryptedmempool.org/", name: "Encrypt the Mempool", visualScale: 0.9, content: <MobilePartnerLogoAsset aspectRatio="791 / 219" src={etmStackedLogo} /> },
 ];
 
+function CarouselImage({ ready, src, className }: { ready: boolean; src: string; className: string }) {
+  const image = <img alt="" className={className} decoding="async" loading="lazy" src={src} />;
+  return ready ? image : <noscript>{image}</noscript>;
+}
+
 export function MobileVersion() {
   const [hoveredButton, setHoveredButton] = useState<string | null>(null);
   const logoMarquee = useStartOnInView();
   const possibilityCarouselRef = useMobileCarouselOpacity();
+  // Native lazy loading can fetch every cloned slide alongside the hero.
+  // Reserve the existing card space and start loading a screen before it arrives.
+  const loadCards = useInView(possibilityCarouselRef, { once: true, margin: "900px 0px" });
 
   const carouselSettings = {
     centerMode: true,
@@ -397,11 +405,9 @@ export function MobileVersion() {
                 <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
                   <div className="absolute inset-0 bg-[#121718]" />
                   <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <img
-                      alt=""
+                    <CarouselImage
+                      ready={loadCards}
                       className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[16px]"
-                      decoding="async"
-                      loading="lazy"
                       src={imgChatGptImageApr232026051856Pm11}
                     />
                   </div>
@@ -423,11 +429,9 @@ export function MobileVersion() {
                 <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
                   <div className="absolute inset-0 bg-[#121718]" />
                   <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <img
-                      alt=""
+                    <CarouselImage
+                      ready={loadCards}
                       className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[8px]"
-                      decoding="async"
-                      loading="lazy"
                       src={imgChatGptImageApr232026051856Pm12}
                     />
                   </div>
@@ -449,11 +453,9 @@ export function MobileVersion() {
                 <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
                   <div className="absolute inset-0 bg-[#121718]" />
                   <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <img
-                      alt=""
+                    <CarouselImage
+                      ready={loadCards}
                       className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[8px]"
-                      decoding="async"
-                      loading="lazy"
                       src={imgChatGptImageApr232026051856Pm13}
                     />
                   </div>
