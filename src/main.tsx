@@ -10,7 +10,29 @@
 
   const root = document.getElementById("root")!;
   if (root.hasAttribute("data-prerendered")) {
-    hydrateRoot(root, <App initialPath={root.dataset.route} />);
+    const hydrate = () => hydrateRoot(root, <App initialPath={root.dataset.route} />);
+    // On a cold mobile home load, hydration can occupy the main thread just
+    // as the hero arrives. Give the image a short head start, bounded even
+    // if the transfer stalls. An interaction ends the wait immediately.
+    const image = path === "" && window.matchMedia("(max-width: 767px)").matches
+      ? root.querySelector<HTMLImageElement>(".interfold-home-hero-image")
+      : null;
+    if (image && !image.complete && image.decode) {
+      const controller = new AbortController();
+      const start = () => {
+        if (controller.signal.aborted) return;
+        controller.abort();
+        clearTimeout(timeout);
+        hydrate();
+      };
+      const timeout = window.setTimeout(start, 200);
+      for (const event of ["pointerdown", "keydown", "scroll"]) {
+        window.addEventListener(event, start, { signal: controller.signal, passive: true });
+      }
+      image.decode().then(() => requestAnimationFrame(() => requestAnimationFrame(start)), start);
+    } else {
+      hydrate();
+    }
   } else {
     createRoot(root).render(<App />);
   }

@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import svgPaths from "./svg-coxcrzwjvg";
-import { ExecutionFlowReveal, EXECUTION_FLOW_PEN_EASE, useExecutionFlowReducedMotion } from "../../app/components/ExecutionFlowReveal";
+import { ExecutionFlowReveal, EXECUTION_FLOW_PEN_EASE, ExecutionFlowPaint } from "../../app/components/ExecutionFlowReveal";
 import imgChatGptImageApr232026051856Pm11 from "./a80fa66d44b0ff61c570b989d6fb551d46380225.webp";
 import imgChatGptImageApr232026051856Pm12 from "./2ed5559bf52ac38f0d906307f0ed5c48d52a224a.webp";
 import imgChatGptImageApr232026051856Pm13 from "./5358f3e3b9a49f0d5d69994ddaa8f725c44612c4.webp";
@@ -856,9 +856,15 @@ function ExecutionFlowSvgGlows({ isHidden, id }: { isHidden: boolean; id: string
         </filter>
         {executionFlowGlowRoutes.map(({ segments, stops, begin }, routeIndex) => (
           <g key={routeIndex}>
-            {segments.flatMap((segment, segmentIndex) => [false, true].map((paint) => (
-              <linearGradient key={`${segmentIndex}-${paint}`} id={`${id}-${routeIndex}-${segmentIndex}${paint ? "-paint" : ""}`} gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1={segment.x1} y1={segment.y1} x2={segment.x2} y2={segment.y2}>
+            {/* Share only the stops within a route. Each segment retains its
+                own direction, length, offset and animated transform. */}
+            {[false, true].map((paint) => (
+              <linearGradient key={String(paint)} id={`${id}-${routeIndex}-stops${paint ? "-paint" : ""}`}>
                 {stops.map(({ offset, color, paintColor }) => <stop key={offset} offset={offset} stopColor={paint ? paintColor : color} />)}
+              </linearGradient>
+            ))}
+            {segments.flatMap((segment, segmentIndex) => [false, true].map((paint) => (
+              <linearGradient key={`${segmentIndex}-${paint}`} id={`${id}-${routeIndex}-${segmentIndex}${paint ? "-paint" : ""}`} xlinkHref={`#${id}-${routeIndex}-stops${paint ? "-paint" : ""}`} gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1={segment.x1} y1={segment.y1} x2={segment.x2} y2={segment.y2}>
                 <animateTransform attributeName="gradientTransform" type="translate" values={segment.travel} begin={begin} dur={`${executionFlowCycleDuration}s`} calcMode="spline" keyTimes="0;0.5;1" keySplines={`${executionFlowGlowSpline};${executionFlowGlowSpline}`} repeatCount="indefinite" />
               </linearGradient>
             )))}
@@ -1277,14 +1283,14 @@ function ExecutionFlowInputSquaresOverlay({ hoveredZone }: { hoveredZone: Execut
 
 function Layer({ hoveredZone, isFullWidth = false }: { hoveredZone: ExecutionFlowHoverZone; isFullWidth?: boolean }) {
   const glowId = `execution-glow-${useId().replace(/:/g, "")}`;
-  const reduceMotion = useExecutionFlowReducedMotion();
-  const lineStroke = (d: string) => hoveredZone || reduceMotion
+  const paint = useContext(ExecutionFlowPaint);
+  const lineStroke = (d: string) => hoveredZone || !paint
     ? "var(--stroke-0, #252525)"
     : `url(#${glowId}-paint-${executionFlowLinePaths.findIndex((path) => path.d === d)})`;
   return (
     <div className={`col-1 aspect-[819.892/256] justify-self-center ml-0 relative row-1 ${isFullWidth ? "w-full" : "w-[77.936%]"}`} data-name="Layer_1">
       <svg className="absolute block inset-0 size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 819.892 256">
-        {!reduceMotion && <ExecutionFlowSvgGlows id={glowId} isHidden={hoveredZone !== null} />}
+        {paint && <ExecutionFlowSvgGlows id={glowId} isHidden={hoveredZone !== null} />}
         <g clipPath="url(#clip0_0_363)" id="Layer_1">
           {/* Lines, nodes and spine dim together inside one group. Dimming them
               separately stacked three translucent layers, and every node that
