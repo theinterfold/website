@@ -1,4 +1,3 @@
-import { DesktopFooter } from '../../imports/Desktop/Desktop';
 import { NOT_FOUND } from '../../../seo/routes.mjs';
 import { UnderlinedArrowLink } from './HoverArrowLink';
 import { ScrollFadeIn } from './ScrollFadeIn';
@@ -6,7 +5,7 @@ import { SectionLabel } from './SectionLabel';
 
 export function NotFoundPage() {
   return (
-    <div className="interfold-page-transition min-h-screen overflow-x-clip bg-white text-[#3a5e3c] xl:pt-[63px]">
+    <div className="interfold-page-transition overflow-x-clip bg-white text-[#3a5e3c] xl:pt-[63px]">
       <main className="px-4 py-16 md:px-8 md:py-24">
         <ScrollFadeIn className="mx-auto max-w-[760px]">
           <SectionLabel>404</SectionLabel>
@@ -20,7 +19,6 @@ export function NotFoundPage() {
           >Back to home</UnderlinedArrowLink>
         </ScrollFadeIn>
       </main>
-      <DesktopFooter />
     </div>
   );
 }

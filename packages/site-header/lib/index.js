@@ -1102,6 +1102,7 @@ function SiteHeaderChrome({
   variant = "responsive",
   layout,
   governance = false,
+  animateSymbol = true,
   homeHref = "/",
   HomeLink = "a",
   brandLinkProps,
@@ -1155,7 +1156,7 @@ function SiteHeaderChrome({
                 tabIndex: -1,
                 className: "site-header-symbol",
                 children: /* @__PURE__ */ jsx8(InterfoldSymbol, {
-                  animated: true,
+                  animated: animateSymbol,
                   lockup: true
                 })
               })
@@ -1184,15 +1185,15 @@ function SiteHeaderChrome({
   });
 }
 export {
-  BendingChevron,
-  GhostSignupForm,
-  HEADER_ENTRANCE_BOOTSTRAP,
-  HeaderWordmark,
-  INTERFOLD_OUTLINE_RATIO,
-  INTERFOLD_SYMBOL_ASPECT_RATIO,
-  InterfoldSymbol,
-  SiteFooter,
-  SiteHeaderChrome,
+  useMobileMenuBehavior,
   SiteHeaderMenuButton,
-  useMobileMenuBehavior
+  SiteHeaderChrome,
+  SiteFooter,
+  InterfoldSymbol,
+  INTERFOLD_SYMBOL_ASPECT_RATIO,
+  INTERFOLD_OUTLINE_RATIO,
+  HeaderWordmark,
+  HEADER_ENTRANCE_BOOTSTRAP,
+  GhostSignupForm,
+  BendingChevron
 };

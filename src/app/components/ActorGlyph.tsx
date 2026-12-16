@@ -19,7 +19,7 @@ const names: Record<ActorGlyphName, string> = {
 };
 
 function add<K extends keyof SVGElementTagNameMap>(
-  parent: SVGElement,
+  parent: SVGElement | null,
   tag: K,
   attrs: Record<string, string | number> = {},
 ): SVGElementTagNameMap[K] {
@@ -27,8 +27,12 @@ function add<K extends keyof SVGElementTagNameMap>(
   for (const [name, value] of Object.entries(attrs)) {
     node.setAttribute(name, String(value));
   }
-  parent.appendChild(node);
+  parent?.appendChild(node);
   return node;
+}
+
+function setIfChanged(node: SVGElement, name: string, value: string) {
+  if (node.getAttribute(name) !== value) node.setAttribute(name, value);
 }
 
 function ease(p: number, x1 = .4, y1 = 0, x2 = .2, y2 = 1) {
@@ -74,7 +78,7 @@ function makeDot(parent: SVGElement, x: number, y: number) {
   const base = add(node, "circle", { r: 6, fill: MINT, stroke: "none" });
   const light = add(node, "circle", { r: 6, fill: GREEN, "fill-opacity": 0, stroke: "none" });
   const outline = add(node, "circle", { r: 6 });
-  return { node, light, circles: [base, light, outline], x, y };
+  return { node, light, circles: [base, light, outline], growth: -1, opacity: 0 };
 }
 
 type Link = {
@@ -86,6 +90,9 @@ type Link = {
   a: number;
   b: number;
   port?: boolean;
+  head?: number;
+  tail?: number;
+  forward?: boolean;
 };
 
 // Omit the nine central positions, including every point on the activity box.
@@ -105,7 +112,8 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
     const svg = svgRef.current;
     if (!svg) return;
 
-    const art = add(svg, "g", {
+    // Build the first frame off the document so observers see one insertion.
+    const art = add(null, "g", {
       fill: "none", stroke: INK, "stroke-width": 2.5,
       "stroke-linecap": "butt", "stroke-linejoin": "miter",
     });
@@ -193,15 +201,14 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
       const coreDelay = glyph === "requester" ? 240 : glyph === "provider" ? 220 : 330;
       const coreOpacity = ease((local - lightStart - coreDelay) / (620 - coreDelay), .25, 0, .3, 1) * clear;
       const coreRotation = glyph === "committee" ? heavyTurn((local - lightStart) / connectionEnd) : rotationProgress;
-      core.setAttribute("transform", `rotate(${90 * (cycle + coreRotation)} 0 0)`);
-      coreLight.setAttribute("fill-opacity", String(coreOpacity));
+      setIfChanged(core, "transform", `rotate(${90 * (cycle + coreRotation)} 0 0)`);
+      setIfChanged(coreLight, "fill-opacity", String(coreOpacity));
 
       dots.forEach((dot, index) => {
         let growth = entry, lightDelay = 0, active = true;
-        let x = dot.x, y = dot.y;
         if (glyph === "provider") {
           const angle = (-90 + index * 120 + arrival + 120 * (cycle + rotationProgress)) * Math.PI / 180;
-          x = 64 * Math.cos(angle); y = 64 * Math.sin(angle);
+          setIfChanged(dot.node, "transform", `translate(${64 * Math.cos(angle)} ${64 * Math.sin(angle)})`);
           lightDelay = ((index + cycle) % 3) * 110;
         }
         if (glyph === "committee") {
@@ -210,11 +217,20 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
           lightDelay = rank * NODE_SPREAD / (ACTIVE_NODES - 1);
           growth = first ? ease((time - 260 - rank * 240 / (dots.length - 1)) / 850, .22, 1, .36, 1) : 1;
         }
-        dot.node.setAttribute("transform", `translate(${x} ${y})`);
-        dot.node.setAttribute("display", growth === 0 ? "none" : "inline");
-        // Change radius instead of scaling, so stroke width stays constant.
-        dot.circles.forEach(circle => circle.setAttribute("r", String(6 * growth)));
-        dot.light.setAttribute("fill-opacity", String(active ? ease((local - lightStart - lightDelay) / 180, .25, 0, .3, 1) * clear : 0));
+        // Most dots stay still after arrival. Compare numbers before formatting
+        // or touching the SVG, including when a replay resets the timeline.
+        if (dot.growth !== growth) {
+          setIfChanged(dot.node, "display", growth === 0 ? "none" : "inline");
+          // Change radius instead of scaling, so stroke width stays constant.
+          const radius = String(6 * growth);
+          for (const circle of dot.circles) circle.setAttribute("r", radius);
+          dot.growth = growth;
+        }
+        const opacity = active ? ease((local - lightStart - lightDelay) / 180, .25, 0, .3, 1) * clear : 0;
+        if (dot.opacity !== opacity) {
+          dot.light.setAttribute("fill-opacity", String(opacity));
+          dot.opacity = opacity;
+        }
       });
       for (const link of links) {
         const aRank = lightRanks[link.a], bRank = lightRanks[link.b];
@@ -223,9 +239,13 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
         const head = active ? Math.max(0, Math.min(1, (local - start) / LINK_DRAW)) : 0;
         const tail = active ? ease((local - moveStart - Math.max(aRank, bRank) * 4) / 260, .4, 0, .2, 1) : 0;
         const forward = link.port || aRank < bRank;
+        if (link.head === head && link.tail === tail && link.forward === forward) continue;
+        link.head = head;
+        link.tail = tail;
+        link.forward = forward;
         const sx = forward ? link.x1 : link.x2, sy = forward ? link.y1 : link.y2;
         const ex = forward ? link.x2 : link.x1, ey = forward ? link.y2 : link.y1;
-        link.node.setAttribute("display", active && head > tail ? "inline" : "none");
+        setIfChanged(link.node, "display", active && head > tail ? "inline" : "none");
         link.node.setAttribute("d", `M${sx + (ex - sx) * tail} ${sy + (ey - sy) * tail}L${sx + (ex - sx) * head} ${sy + (ey - sy) * head}`);
       }
       if (signal) {
@@ -233,8 +253,8 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
         const head = -58 + 34 * travel;
         const start = Math.max(-58, Math.min(-32, head - 8));
         const end = Math.max(-58, Math.min(-32, head));
-        signal.setAttribute("d", `M${start} 0H${end}`);
-        signal.setAttribute("opacity", String(ease((local - lightStart - 50) / 110, .25, 0, .3, 1) * (1 - ease((local - lightStart - 260) / 120, .4, 0, .2, 1))));
+        setIfChanged(signal, "d", `M${start} 0H${end}`);
+        setIfChanged(signal, "opacity", String(ease((local - lightStart - 50) / 110, .25, 0, .3, 1) * (1 - ease((local - lightStart - 260) / 120, .4, 0, .2, 1))));
       }
     };
 
@@ -278,6 +298,7 @@ export function ActorGlyph({ className = "", glyph }: { className?: string; glyp
     reducedMotion.addEventListener("change", updatePlayback);
     document.addEventListener("visibilitychange", updatePlayback);
     draw(reducedMotion.matches ? 2900 : 0);
+    svg.appendChild(art);
 
     return () => {
       stop();

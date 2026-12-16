@@ -1,6 +1,6 @@
 import { build } from 'vite';
 import { HEADER_ENTRANCE_BOOTSTRAP } from '../packages/site-header/lib/index.js';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROUTES, outputPath } from '../seo/routes.mjs';
@@ -18,10 +18,26 @@ try {
   for (const route of [...ROUTES, { path: '/404', error: true }]) {
     const filename = route.error ? '404.html' : outputPath(route);
     const destination = resolve('dist', filename);
-    const html = await readFile(destination, 'utf8');
+    let html = await readFile(destination, 'utf8');
+    // Let the browser discover the stylesheet before the app. A cold visit
+    // should not need to fetch React or both typefaces to see the page.
+    const module = html.match(/<script type="module"[^>]+src="[^"]+"[^>]*><\/script>/)?.[0];
+    const analytics = html.match(/<script\s+defer[^>]+join\.theinterfold\.com[^>]+><\/script>/)?.[0];
+    if (module && analytics) {
+      html = html.replace(analytics, '').replace(module, '').replace('</body>', module + analytics + '</body>');
+    }
+    html = html.replace('<link rel="stylesheet" crossorigin href="/assets/', '<link rel="stylesheet" href="/assets/');
+    // Start the optional page module in parallel on a direct visit.
+    const extra = { auction: 'FoldAuctionPage', 'auction-legal': 'AuctionLegalPage',
+      privacy: 'WebsiteLegalPage', terms: 'WebsiteLegalPage' }[route.key];
+    if (extra) {
+      const files = await readdir(resolve('dist/assets'));
+      const chunk = files.find(f => f.startsWith(extra + '-') && f.endsWith('.js'));
+      if (chunk) html = html.replace('</head>', '<link rel="modulepreload" crossorigin href="/assets/' + chunk + '"></head>');
+    }
     const marker = '<div id="root"></div>';
     if (!html.includes(marker)) throw new Error(`Missing root in ${filename}`);
-    const markup = render(route.path);
+    const markup = await render(route.path);
     if (!markup.includes('<h1')) throw new Error(`Missing page content in ${filename}`);
     const path = route.path.replace(/^\/+|\/+$/g, '');
     await writeFile(destination, html.replace(marker, `<div id="root" data-prerendered="" data-route="${path}">${markup}</div><script>${HEADER_ENTRANCE_BOOTSTRAP}</script>`));

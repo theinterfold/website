@@ -46,6 +46,8 @@ export interface SiteHeaderChromeProps extends HTMLAttributes<HTMLElement> {
   layout?: "current" | "lockup" | "compact" | "divided";
   /** Identity artwork and motion are owned here; apps only supply routing and events. */
   governance?: boolean;
+  /** Set to false to render only the static mark, including on entrance replay. */
+  animateSymbol?: boolean;
   homeHref?: string;
   HomeLink?: ElementType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
   brandLinkProps?: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className" | "href">;

@@ -57,6 +57,13 @@ function tick() {
     incoming = [];
   }
 
+  // Fast scrolling can bring an entire section onscreen between ticks.
+  queue = queue.filter(({ node, start }) => {
+    if (!node.isConnected) return false;
+    if (!node.closest('[data-read-now]')) return true;
+    start(0);
+    return false;
+  });
   const now = performance.now();
   const viewportTop = window.scrollY;
 
@@ -94,9 +101,51 @@ function tick() {
 }
 
 export function requestReveal(request: RevealRequest) {
+  if (document.documentElement.hasAttribute("data-if-reading")) {
+    request.start(0);
+    return;
+  }
   incoming.push(request);
 
   if (frame === null) {
     frame = requestAnimationFrame(tick);
   }
+}
+
+
+// One observer for all copy blocks. The entry already supplies the position,
+// so a fast scroll needs neither synchronous layout reads nor a React render.
+const reveals = new WeakMap<Element, { delay: number; span: number }>();
+let blockObserver: IntersectionObserver | undefined;
+export function observeReveal(node: HTMLElement | null, delay: number, span: number) {
+  if (!node || node.hasAttribute("data-if-shown")) return;
+  if (document.documentElement.hasAttribute("data-if-reading") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    node.dataset.ifShown = "";
+    return;
+  }
+  if (!blockObserver) {
+    blockObserver = new IntersectionObserver(entries => {
+      const top = window.scrollY;
+      for (const entry of entries) {
+        const el = entry.target as HTMLElement;
+        const info = reveals.get(el);
+        if (!info || !entry.isIntersecting || !entry.intersectionRect.height) continue;
+        const available = entry.rootBounds?.height ?? window.innerHeight;
+        if (entry.intersectionRatio < .3 && entry.intersectionRect.height < available * .5) continue;
+        blockObserver?.unobserve(el);
+        requestReveal({
+          node: el, y: entry.boundingClientRect.top + top,
+          delayMs: info.delay * 1000, spanMs: info.span * 1000,
+          start: () => { el.dataset.ifShown = ""; },
+        });
+      }
+    }, { threshold: [0, .1, .2, .3, .5] });
+  }
+  reveals.set(node, { delay, span });
+  blockObserver.observe(node);
+  return () => {
+    reveals.delete(node);
+    blockObserver?.unobserve(node);
+  };
 }

@@ -1,36 +1,36 @@
 import { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { transitionPage } from '../../../packages/site-header/lib/pageNavigation.js';
+import { preparePage, secondaryPages } from './secondaryPages';
 import Desktop from '../../imports/Desktop/Desktop';
-import { AuctionLegalPage } from './AuctionLegalPage';
-import { WebsiteLegalPage } from './WebsiteLegalPage';
 import { Header } from './Header';
-import { FoldAuctionPage } from './FoldAuctionPage';
 import { MobileVersion } from './MobileVersion';
 import { SiteMobileHeader } from './SiteMobileHeader';
 import { ParticipatePage } from './ParticipatePage';
-import { HeroImage, auctionHeroSources, homeHeroSources, participateHeroSources } from './HeroImage';
+import { departure } from './drawingHandoff';
+import { discardFlow, flowSource, prepareFlow } from './ParticipateDrawing';
+import { HeroImage, auctionHeroSources, homeHeroSources, participateHeroSources, preloadHeroImage } from './HeroImage';
 
 import { findRoute } from '../../../seo/routes.mjs';
 import { useRouteDocumentHead } from './useRouteDocumentHead';
 import { NotFoundPage } from './NotFoundPage';
 
-const MOBILE_BREAKPOINT = 768;
+const desktopMedia = '(min-width: 768px)';
+export const homeIsMobile = () => !window.matchMedia(desktopMedia).matches;
 type HeroPagePath = '' | 'participate' | 'fold-auction';
 type HeroOverlay = {
   fromPage: HeroPagePath | null;
   fromTop: number;
   id: number;
   page: HeroPagePath;
-  top: number;
+  surface: HTMLElement | null;
 };
 
 const CONTENT_ONLY_EXIT_CLASS = 'interfold-transition-content-exit';
 const CONTENT_ONLY_ENTER_CLASS = 'interfold-transition-content-enter';
 const HERO_OVERLAY_ACTIVE_CLASS = 'interfold-route-hero-active';
-const HERO_OVERLAY_DURATION_MS = 720;
-const HERO_ROUTE_COMMIT_DELAY_MS = 240;
-const HERO_OVERLAY_CLEANUP_DELAY_MS = 760;
+const HERO_ROUTE_COMMIT_DELAY_MS = 160;
+const HERO_OVERLAY_CLEANUP_DELAY_MS = 740;
 
 function getPagePath() {
   if (typeof window === 'undefined') {
@@ -54,8 +54,8 @@ function applyPageTheme(page = getPagePath()) {
 // the viewport. At tablet widths the header sits above the hero and pushes it
 // down ~60px, so the overlay was drawn that much too high and the image visibly
 // jumped as the transition handed over. Measure it instead of assuming.
-function getHeroOverlayTop(nextPage: HeroPagePath) {
-  const hero = document.querySelector('.interfold-hero-transition');
+function getHeroOverlayTop() {
+  const hero = Array.from(document.querySelectorAll<HTMLElement>('.interfold-hero-transition')).find(el => el.offsetWidth);
 
   if (!(hero instanceof HTMLElement)) {
     return 0;
@@ -115,23 +115,25 @@ function HeroTransitionVisual({ page }: { page: HeroPagePath }) {
 
 function HeroTransitionOverlay({ overlay }: { overlay: HeroOverlay }) {
   return (
-    <div className="interfold-route-hero-overlay">
-      {overlay.fromPage !== null && (
-        <div className="interfold-route-hero-layer" style={{ top: `${overlay.fromTop}px` }}>
-          <HeroTransitionVisual page={overlay.fromPage} />
-        </div>
-      )}
-      <div className="interfold-route-hero-layer interfold-route-hero-overlay__incoming" style={{ top: `${overlay.top}px` }}>
-        <HeroTransitionVisual page={overlay.page} />
+    <div className="interfold-route-hero-overlay" aria-hidden="true">
+      <div className="interfold-route-hero-layer if-depart" data-from={overlay.fromPage}
+        style={{ top: overlay.fromTop }}>
+        {overlay.surface ? (
+          <div className="size-full" ref={node => {
+            if (node && overlay.surface && node.firstChild !== overlay.surface) node.replaceChildren(overlay.surface);
+          }} />
+        ) : overlay.fromPage !== null && <HeroTransitionVisual page={overlay.fromPage} />}
       </div>
     </div>
   );
 }
 
 export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
-  // Both existing home layouts are present in the static document. CSS selects
-  // the right one before hydration; the unused tree is then removed.
-  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  // Both layouts remain in the static document. The entry point removes
+  // the hidden copy immediately before attaching effects and handlers.
+  const [isMobile, setIsMobile] = useState<boolean | null>(() =>
+    typeof window !== 'undefined' && initialPath === '' ? homeIsMobile() : null
+  );
   const [routePath, setRoutePath] = useState(() => initialPath ?? getPagePath());
   const [heroOverlay, setHeroOverlay] = useState<HeroOverlay | null>(null);
   const heroTransitionId = useRef(0);
@@ -187,15 +189,35 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
 
+    const entry = (window as any).interfoldEntry;
+    entry.attachedPage();
+    if (entry.restore > 8) {
+      const top = entry.restore;
+      entry.restore = 0;
+      window.scrollTo({ top, behavior: 'instant' });
+      window.setTimeout(() => document.documentElement.style.removeProperty('overflow-anchor'), 750);
+    }
+    const prepareParticipate = (event: Event) => {
+      if (routePathRef.current !== '' || !(event.target instanceof Element) ||
+          !event.target.closest('a[href="/participate"]')) return;
+      const plan = entry.plan('participate', 'link');
+      if (plan.seconds && entry.mayPreload()) preloadHeroImage(flowSource(plan));
+    };
+    const intent = new AbortController();
+    for (const type of ['pointerover', 'focusin', 'pointerdown']) {
+      document.addEventListener(type, prepareParticipate, { capture: true, passive: true, signal: intent.signal });
+    }
+
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+      setIsMobile(homeIsMobile());
     };
 
-    const commitRoutePath = () => {
+    const commitRoutePath = (layer: HeroOverlay | null) => {
       const nextPath = getPagePath();
       applyPageTheme(nextPath);
       routePathRef.current = nextPath;
       flushSync(() => {
+        setHeroOverlay(layer);
         setRoutePath(nextPath);
       });
     };
@@ -205,13 +227,18 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
     let heroOverlayRouteTimer: number | undefined;
     let heroOverlayCleanupTimer: number | undefined;
 
+    let waitFrame = 0;
     const clearTransitionModeClasses = () => {
+      cancelAnimationFrame(waitFrame);
+      window.dispatchEvent(new Event('if-overlay-end'));
       document.documentElement.classList.remove(CONTENT_ONLY_EXIT_CLASS);
       document.documentElement.classList.remove(CONTENT_ONLY_ENTER_CLASS);
       document.documentElement.classList.remove(HERO_OVERLAY_ACTIVE_CLASS);
     };
 
     const stopTransition = () => {
+      discardFlow();
+      if (heroOverlayRouteTimer !== undefined) entry.discardMoon();
       window.clearTimeout(heroOverlayRouteTimer);
       window.clearTimeout(heroOverlayCleanupTimer);
       heroOverlayRouteTimer = undefined;
@@ -221,18 +248,21 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       clearTransitionModeClasses();
     };
 
-    const startRouteTransition = (commit: () => void, nextPage = getPagePath()) => {
+    const startRouteTransition = (commitRoute: (layer: HeroOverlay | null) => void, nextPage = getPagePath(), restoreY = 0) => {
       stopTransition();
-      const shouldReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const plan = entry.plan(nextPage, restoreY > 8 ? 'history' : 'link', restoreY);
+      const commit = (layer: HeroOverlay | null = null) => {
+        entry.begin(plan);
+        plan.start = performance.now();
+        commitRoute(layer);
+      };
       const nextHeroPage = getHeroPagePath(nextPage);
-
-      if (shouldReduceMotion) {
+      const currentHero = pageSurface()?.querySelector('.interfold-hero-transition');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         commit();
         return;
       }
-
-      const currentHero = pageSurface()?.querySelector('.interfold-hero-transition');
-      if (nextHeroPage === null || !currentHero || window.scrollY > 8) {
+      if (nextHeroPage === null || !currentHero || window.scrollY > 8 || restoreY > 8) {
         const controller = new AbortController();
         pageMotion = controller;
         void transitionPage(pageSurface, commit, controller.signal).finally(() => {
@@ -242,35 +272,66 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       }
 
       applyPageTheme(nextPage);
-      document.documentElement.classList.add(HERO_OVERLAY_ACTIVE_CLASS);
-      heroTransitionId.current += 1;
-      const fromPage = getHeroPagePath(routePathRef.current);
-      flushSync(() => {
-        setHeroOverlay({
-          fromPage,
-          fromTop: fromPage === null ? getHeroOverlayTop(nextHeroPage) : getHeroOverlayTop(fromPage),
-          id: heroTransitionId.current,
-          page: nextHeroPage,
-          top: getHeroOverlayTop(nextHeroPage),
-        });
-      });
-      document.documentElement.classList.add(CONTENT_ONLY_EXIT_CLASS);
+      plan.swipe = !!plan.seconds;
+      if (plan.swipe && !nextPage) entry.warmMoon(plan, 'high');
+      if (nextPage === 'participate') {
+        preloadHeroImage(flowSource(plan));
+        if (plan.swipe) prepareFlow();
+      }
+      const html = document.documentElement;
+      html.classList.add(CONTENT_ONLY_EXIT_CLASS);
       heroOverlayRouteTimer = window.setTimeout(() => {
         heroOverlayRouteTimer = undefined;
-        document.documentElement.classList.remove(CONTENT_ONLY_EXIT_CLASS);
-        document.documentElement.classList.add(CONTENT_ONLY_ENTER_CLASS);
-        commit();
+        const fromPage = getHeroPagePath(routePathRef.current);
+        const fromTop = getHeroOverlayTop();
+        const layer = fromPage !== null && window.scrollY <= 8 && currentHero.isConnected ? {
+          fromPage, fromTop, id: ++heroTransitionId.current, page: nextHeroPage,
+          surface: departure(currentHero),
+        } : null;
+        html.classList.remove(CONTENT_ONLY_EXIT_CLASS);
+        if (layer) {
+          html.classList.add(HERO_OVERLAY_ACTIVE_CLASS, CONTENT_ONLY_ENTER_CLASS);
+        }
+        commit(layer);
+        if (!layer) return;
+        const outgoing = document.querySelector<HTMLElement>('.if-depart');
+        if (outgoing) outgoing.style.top = getHeroOverlayTop() + 'px';
+
+        // Reveal a frame that has actually been painted. Worker startup alone
+        // does not imply a visible image. Keep the old surface moving meanwhile.
+        const destination = pageSurface()?.querySelector('.interfold-hero-transition');
+        // A worker's "ready" message can arrive before the first bitmap
+        // has reached the page compositor. Give the *visible* destination
+        // a paint opportunity under the live outgoing surface before reveal.
+        const deadline = performance.now() + 500;
+        let presented: HTMLCanvasElement | null = null;
+        const reveal = () => {
+          const canvas = destination?.querySelector<HTMLCanvasElement>(
+            '.orb-layer[data-ready="true"] canvas, .flow-stage canvas'
+          );
+          const ready = canvas?.offsetWidth && getComputedStyle(canvas).visibility === 'visible';
+          if (plan.swipe && !document.hidden && performance.now() < deadline &&
+              (nextPage !== '' || html.dataset.ifOpening) && (!ready || presented !== canvas)) {
+            presented = ready ? canvas ?? null : null;
+            waitFrame = requestAnimationFrame(reveal);
+            return;
+          }
+          // The swipe has a deadline. An incoming wave that is still loading
+          // owns its own timeline and must start from the first frame.
+          if (outgoing) outgoing.dataset.running = '';
+          heroOverlayCleanupTimer = window.setTimeout(() => {
+            clearTransitionModeClasses();
+            flushSync(() => setHeroOverlay(null));
+          }, HERO_OVERLAY_CLEANUP_DELAY_MS);
+        };
+        reveal();
       }, HERO_ROUTE_COMMIT_DELAY_MS);
-      heroOverlayCleanupTimer = window.setTimeout(() => {
-        clearTransitionModeClasses();
-        flushSync(() => {
-          setHeroOverlay(null);
-        });
-      }, HERO_OVERLAY_CLEANUP_DELAY_MS);
     };
 
     const placeDestination = (scrollY: number) => {
-      const anchor = document.getElementById(window.location.hash.slice(1));
+      const anchor = Array.from(document.querySelectorAll<HTMLElement>('[id]')).find(el =>
+        el.id === window.location.hash.slice(1) && el.offsetWidth
+      );
       const target = anchor ?? pageSurface()?.querySelector<HTMLElement>('h1, main');
       if (target) {
         if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
@@ -280,15 +341,40 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       else window.scrollTo({ top: scrollY, behavior: 'instant' });
     };
 
+    let navigation = 0;
+    function whenReady(path: string, href: string, move: () => void) {
+      const job = ++navigation;
+      const loading = preparePage(path);
+      if (!loading) return move();
+      stopTransition();
+      // A stale deployment, failed import or stalled connection can still
+      // use the destination's complete, pre-rendered document.
+      const native = () => {
+        if (job === navigation) {
+          navigation++;
+          window.location.assign(href);
+        }
+      };
+      const deadline = window.setTimeout(native, 2400);
+      loading.then(() => {
+        window.clearTimeout(deadline);
+        if (job === navigation) move();
+      }, () => {
+        window.clearTimeout(deadline);
+        native();
+      });
+    }
     const checkRoute = (event: PopStateEvent) => {
+      navigation++;
       if (getPagePath() === routePathRef.current) {
         if (pageMotion || heroOverlayRouteTimer) stopTransition();
         return;
       }
-      startRouteTransition(() => {
-        commitRoutePath();
+      const path = getPagePath();
+      whenReady(path, location.href, () => startRouteTransition((layer) => {
+        commitRoutePath(layer);
         placeDestination(event.state?.interfoldScrollY ?? 0);
-      });
+      }, path, event.state?.interfoldScrollY ?? 0));
     };
 
     const handleInternalLinkClick = (event: MouseEvent) => {
@@ -312,6 +398,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       const nextRoute = url.pathname.replace(/^\/+|\/+$/g, '');
 
       if (!findRoute(url.pathname)) return;
+      navigation++;
       if (nextRoute === routePathRef.current && nextRoute === getPagePath()) {
         if (pageMotion || heroOverlayRouteTimer) stopTransition();
         if (url.href === window.location.href) event.preventDefault();
@@ -319,22 +406,27 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       }
       event.preventDefault();
 
-      startRouteTransition(() => {
+      whenReady(nextRoute, url.href, () => startRouteTransition((layer) => {
         window.history.replaceState({ ...window.history.state, interfoldScrollY: window.scrollY }, '');
         window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-        commitRoutePath();
+        commitRoutePath(layer);
         placeDestination(0);
-      }, nextRoute);
+      }, nextRoute));
     };
 
     checkMobile();
-    window.addEventListener('resize', checkMobile);
+    const screenWidth = window.matchMedia(desktopMedia);
+    screenWidth.addEventListener('change', checkMobile);
     window.addEventListener('popstate', checkRoute);
     document.addEventListener('click', handleInternalLinkClick);
 
     return () => {
+      navigation++;
       pageMotion?.abort();
-      window.removeEventListener('resize', checkMobile);
+      intent.abort();
+      discardFlow();
+      entry.discardMoon();
+      screenWidth.removeEventListener('change', checkMobile);
       window.removeEventListener('popstate', checkRoute);
       document.removeEventListener('click', handleInternalLinkClick);
       if (heroOverlayRouteTimer) {
@@ -348,6 +440,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
     };
   }, []);
 
+  const { FoldAuctionPage, AuctionLegalPage, WebsiteLegalPage } = secondaryPages;
   const route = findRoute(`/${routePath}`);
   const isHome = route?.key === 'home';
   const isParticipate = route?.key === 'participate';
@@ -357,7 +450,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
   const isNotFound = !route;
   const headerBackgroundPath = heroOverlay?.page ?? routePath;
   const sharedHeader = (isParticipate || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)) ? (
-    <div className={isHome ? 'hidden md:contents' : 'contents'}>
+    <div data-home-header={isHome ? "" : undefined} className={isHome ? 'hidden md:contents' : 'contents'}>
     <Header
       activePath={isAuctionLegal ? 'fold-auction' : routePath}
       backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
@@ -413,10 +506,10 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
   return (
     <>
       {sharedHeader}
-      <div className="hidden md:contents">
+      <div data-home-layout="desktop" className="hidden md:contents">
         {isMobile !== true && <Desktop />}
       </div>
-      <div className="contents md:hidden">
+      <div data-home-layout="mobile" className="contents md:hidden">
         {isMobile !== false && <><SiteMobileHeader /><MobileVersion /></>}
       </div>
       {heroOverlay && <HeroTransitionOverlay key={heroOverlay.id} overlay={heroOverlay} />}

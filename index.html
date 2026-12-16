@@ -4,8 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <link rel="preload" href="/fonts/ABCGramercy-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/OfficeCodePro-Medium.woff2" as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="/favicon-dark-mode.svg" media="(prefers-color-scheme: dark)" />
@@ -16,6 +14,7 @@
 
     <script
       defer
+      fetchpriority="low"
       src="https://join.theinterfold.com/script.js"
       data-website-id="e29d3733-0edb-46fb-bb7f-0902632177ef"
       data-domains="theinterfold.com,www.theinterfold.com"
@@ -38,6 +37,348 @@
         min-height: 100%;
       }
     </style>
+    <script>
+(() => {
+  const page=document.documentElement;
+  // A failed app bundle must not leave the pre-rendered page hidden. Only
+  // activate the same markup as the no-script version on an actual error.
+  function showStatic(){
+    discardMoon();
+    discardBands();
+    page.dataset.ifReading="";
+    window.dispatchEvent(new Event("if-wave-done"));
+    document.querySelectorAll("source[data-if-disk], source[data-if-seed]").forEach(node=>node.remove());
+    document.querySelectorAll("body > noscript, .print-wrap > noscript").forEach(node=>{
+      const template=document.createElement("template");
+      template.innerHTML=node.textContent;
+      const child=template.content.querySelector("style,img");
+      if(child)node.replaceWith(child);
+    });
+    document.querySelectorAll(".print-stage:empty").forEach(stage=>stage.remove());
+    document.querySelectorAll(".slick-slide:not(.slick-cloned)").forEach(slide=>slide.removeAttribute("aria-hidden"));
+  }
+  window.addEventListener("error",event=>{
+    if(event.target?.matches?.('script[type="module"][src]')){
+      if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showStatic,{once:true});
+      else showStatic();
+    }
+  },true);
+  let attached=false;
+  const reading=()=>{
+    if(!attached)page.dataset.ifReading="";
+  };
+  const waitForApp=setTimeout(reading,1100);
+  window.addEventListener("scroll",reading,{once:true,passive:true});
+  function attachedPage(){
+    attached=true;
+    clearTimeout(waitForApp);
+    window.removeEventListener("scroll",reading);
+  }
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const net=navigator.connection,nav=performance.getEntriesByType("navigation")[0];
+  const initial=location.pathname.replace(/\/index\.html$/,"").replace(/^\/+|\/+$/g,"");
+  const anchor=location.hash!=="";
+  let restore=(!anchor&&(nav?.type==="reload"||nav?.type==="back_forward")&&
+    history.state?.interfoldReader===initial)?Math.max(0,Number(history.state.interfoldScrollY)||0):0;
+  const readerKey=path=>"interfold:reader-v18:"+(path||"home");
+  if(!anchor&&nav?.type==="reload"){
+    try{
+      const cached=sessionStorage.getItem(readerKey(initial));
+      if(cached!==null)restore=Math.max(0,Number(cached)||0);
+    }catch{}
+  }
+  let stop=()=>{},current;
+  const seen=new Set();
+  function capable(){
+    return !motion.matches&&motion.addEventListener&&window.AbortController&&window.Worker&&window.OffscreenCanvas&&
+      window.DecompressionStream&&HTMLCanvasElement.prototype.transferControlToOffscreen&&window.ResizeObserver&&
+      window.IntersectionObserver&&!net?.saveData;
+  }
+  // An estimate can change on each navigation. It controls speculative
+  // downloads only. An explicit data-saving preference still wins.
+  function mayPreload(){
+    return capable()&&!document.hidden&&!/^(slow-2g|2g|3g)$/.test(net?.effectiveType||"")&&
+      !(net?.downlink!=null&&net.downlink<=1.5);
+  }
+  function plan(path,via,y=0){
+    const key="interfold:hero-v18:"+(path||"home");
+    let known=seen.has(path);
+    try{known=known||sessionStorage.getItem(key)==="1"}catch{}
+    const mode=via==="history"||y>8||!capable()||(path!==""&&path!=="participate")?"still":
+      via==="reload"||known?"return":via==="link"?"linked":"first";
+    return {path,key,mode,seconds:mode==="still"?0:mode==="return"?.88:mode==="linked"?1.09:1.36};
+  }
+  function begin(next){
+    stop();
+    if(current)delete page.dataset.ifReading;
+    current=next;
+    seen.add(next.path);
+    try{sessionStorage.setItem(next.key,"1")}catch{}
+    if(!next.seconds||next.path!=="")return;
+    const signals=new AbortController();
+    const options={signal:signals.signal,passive:true,capture:true};
+    const done=()=>{
+      signals.abort();stop=()=>{};
+      delete page.dataset.ifOpening;
+      window.dispatchEvent(new Event('if-finish-wave'));
+    };
+    stop=done;
+    // A transfer can take many seconds. Only the renderer knows when the
+    // opening has actually finished. Real failures explicitly restore the poster.
+    page.dataset.ifOpening="waiting";
+    window.addEventListener("if-wave-ready",()=>{page.dataset.ifOpening="wave"},options);
+    for(const type of ["pagehide","hashchange","if-wave-done"]){
+      window.addEventListener(type,done,options);
+    }
+    motion.addEventListener("change",done,options);
+  }
+  const first=plan(initial,anchor||nav?.type==="back_forward"?"history":nav?.type==="reload"?"reload":"open",Math.max(restore,window.scrollY));
+let warming;
+function discardMoon(){
+ if(!warming)return;
+ const m=warming;
+ warming=null;clearTimeout(m.timer);m.owner.moon=null;
+ m.detach?.();
+ m.surface.removeAttribute("data-if-live");
+ m.abort.abort();m.thread.terminate();
+}
+// Start only on a committed navigation. Hover can prepare the field,
+// but must never spend frames running an invisible animation.
+function startMoon(m){
+ if(!m.owner.swipe || m.started || m.reply!=="wave-ready")return;
+ m.started=true;
+ m.reply=null;
+ m.thread.postMessage({type:"begin",wave:true,pace:m.owner.seconds===.88?1.56:1.23,lead:.35});
+}
+function fieldUrl(){
+ return matchMedia("(max-width: 600px)").matches?"/assets/field-small-f2c7860b1b2c.bin":"/assets/field-ecb9bf8706ed.bin";
+}
+// Keep touch WebKit on one lighter rendering path across initial load,
+// rotation and swipes. The worker keeps the same animation and input.
+const direct2D=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.vendor==="Apple Computer, Inc." && navigator.maxTouchPoints>0);
+function moonSize(width,height){
+ return {width,height,direct2D,dpr:Math.min(2,window.devicePixelRatio||1,4096/width,Math.sqrt(2350000/(width*height)))};
+}
+function warmMoon(plan,priority,firstCanvas){
+ if(!capable())return;
+ if(warming && !warming.owner.claimed && warming.owner.path===plan.path && warming.reply!=="fallback"){
+   warming.owner.moon=null;
+   warming.owner=plan;
+   plan.moon=warming;
+   startMoon(warming);
+   return;
+ }
+ discardMoon();
+ try{
+   const surface=firstCanvas||document.createElement("canvas");
+   const off=surface.transferControlToOffscreen(),abort=new AbortController();
+   const thread=new Worker("/assets/lua-c42c215af1bb.js",{type:"classic"});
+   const m=plan.moon=warming={owner:plan,thread,surface,abort};
+   // Start the download immediately. On a direct phone visit let the first
+   // paint and any initial flick finish before setting up the graphics context.
+   // Links and page swipes have already committed to showing the live drawing.
+   const compact=plan===first && !plan.swipe && matchMedia("(max-width:767px)").matches;
+   const initialTime=performance.now();
+   const visibleLimit=initialTime+(direct2D ? 470 : 380);
+   const speedThreshold=direct2D ? 0.00064 : 0.00165;
+   let quietAfter=compact ? initialTime+(direct2D ? 245 : 165) : 0;
+   let y=scrollY,lastMove=initialTime;
+   const onMove=()=>{
+     const now=performance.now(),distance=Math.abs(scrollY-y);
+     const elapsed=Math.max(12,Math.min(95,now-lastMove));
+     if(distance>innerHeight*.15 || distance/elapsed>innerHeight*speedThreshold){
+       const limit=scrollY<320?visibleLimit:Infinity;
+       quietAfter=Math.min(limit,now+165);
+     }
+     y=scrollY;lastMove=now;
+   };
+   if(compact)window.addEventListener("scroll",onMove,{passive:true,signal:abort.signal});
+   if(plan!==current)m.timer=setTimeout(()=>{if(warming===m)discardMoon()},2600);
+   // On a direct visit the pre-rendered canvas can present real frames
+   // before React finishes loading. Hand that same surface to the controls.
+   if(firstCanvas){
+     let inView=true;
+     const sync=()=>{
+       const active=inView&&!document.hidden&&!motion.matches;
+       if(m.started)thread.postMessage({type:"active",active});
+       else if(active&&m.reply==="wave-ready"&&current===plan&&page.dataset.ifOpening==="waiting"){
+         m.started=true;
+         m.reply=null;
+         window.dispatchEvent(new Event("if-wave-ready"));
+         thread.postMessage({type:"begin",wave:true,pace:plan.seconds===.88?1.56:1});
+       }
+     };
+     const observer=new IntersectionObserver(([event])=>{
+       inView=event.isIntersecting&&event.intersectionRect.height>0;
+       sync();
+     });
+     observer.observe(surface);
+     document.addEventListener("visibilitychange",sync);
+     m.sync=sync;
+     m.detach=()=>{
+       observer.disconnect();
+       document.removeEventListener("visibilitychange",sync);
+     };
+   }
+   thread.onmessage=({data})=>{
+     if(data==="wave-done"){
+       m.finished=true;
+       if(firstCanvas&&current===plan)window.dispatchEvent(new Event("if-wave-done"));
+       return;
+     }
+     m.reply=data;
+     if(firstCanvas){
+       if(data==="wave-ready")m.sync();
+       if(data==="ready")surface.dataset.ifLive="";
+       if(data==="fallback"&&current===plan){
+         plan.unavailable=true;
+         window.dispatchEvent(new Event("if-wave-done"));
+       }
+     }else startMoon(m);
+   };
+   thread.onerror=thread.onmessageerror=()=>thread.onmessage({data:"fallback"});
+   fetch(fieldUrl(),{priority,signal:abort.signal}).then(response=>{
+     if(!response.ok)throw Error();
+     return response.arrayBuffer();
+   }).then(buffer=>{
+     function initialise(){
+       if(abort.signal.aborted)return;
+       const remaining=quietAfter-performance.now();
+       if(remaining>1 && current===plan && (scrollY>=320 || performance.now()<visibleLimit)){
+         setTimeout(initialise,remaining);
+         return;
+       }
+       if(compact)window.removeEventListener("scroll",onMove);
+       const width=Math.min(1850,Math.max(document.documentElement.clientWidth,innerWidth<768?601:Math.min(innerWidth*1.044,1502)));
+       const size=moonSize(width,width*597/1400);
+       try{
+         thread.postMessage({type:"init",canvas:off,buffer,size,wave:true},[off,buffer]);
+       }catch{thread.onmessage({data:"fallback"})}
+     }
+     initialise();
+   }).catch(()=>{if(!abort.signal.aborted)thread.onmessage({data:"fallback"})});
+ }catch{discardMoon()}
+}
+function takeDrawing(plan){
+ const m=plan.moon;
+ if(m&&m===warming){
+   clearTimeout(m.timer);m.detach?.();plan.moon=null;warming=null;
+   return m;
+ }
+}
+  window.interfoldEntry={attachedPage,showStatic,mayPreload,fieldUrl,moonSize,direct2D,warmMoon,takeDrawing,discardMoon,plan,begin,restore,get current(){return current}};
+  if(restore>8)page.style.overflowAnchor="none";
+  begin(first);
+  if(first.path===""&&first.seconds){
+    const prepare=()=>{
+      if(current!==first||first.claimed||!capable()||page.dataset.ifOpening!=="waiting")return;
+      if(document.hidden){
+        document.addEventListener("visibilitychange",prepare,{once:true});
+        return;
+      }
+      const canvas=Array.from(document.querySelectorAll(".orb-layer canvas")).find(node=>node.offsetWidth);
+      if(!canvas){
+        if(document.readyState==="loading")document.addEventListener("readystatechange",prepare,{once:true});
+        return;
+      }
+      const rect=canvas.getBoundingClientRect();
+      if(rect.top<innerHeight&&rect.bottom>0)warmMoon(first,"high",canvas);
+    };
+    const frame=requestAnimationFrame(prepare);
+    window.addEventListener("if-finish-wave",()=>{
+      cancelAnimationFrame(frame);
+      if(warming?.owner===first&&(warming.reply!=="ready"||motion.matches))discardMoon();
+    },{once:true});
+  }
+  function discardBands(){
+    const bands=first.bands;
+    if(!bands)return;
+    first.bands=null;
+    bands.detach();
+    bands.worker.terminate();
+    bands.canvas.removeAttribute("data-if-live");
+  }
+  function prepareBands(){
+    if(current!==first||first.claimed||!capable())return;
+    if(document.hidden){
+      document.addEventListener("visibilitychange",prepareBands,{once:true});
+      return;
+    }
+    const canvas=document.querySelector(".flow-stage canvas");
+    if(!canvas){
+      if(document.readyState==="loading")document.addEventListener("readystatechange",prepareBands,{once:true});
+      return;
+    }
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||rect.top>=innerHeight||rect.bottom<=0)return;
+    try{
+      const off=canvas.transferControlToOffscreen();
+      const worker=new Worker("/assets/quatro-faixas-6390ab1befc9.js");
+      const size=[canvas.offsetWidth,canvas.offsetHeight,devicePixelRatio||1];
+      let visible=true;
+      const sync=()=>worker.postMessage({state:[!motion.matches,visible&&!document.hidden]});
+      const observer=new IntersectionObserver(([event])=>{visible=event.isIntersecting;sync()});
+      const detach=()=>{
+        observer.disconnect();
+        document.removeEventListener("visibilitychange",sync);
+        window.removeEventListener("pagehide",discardBands);
+      };
+      const bands=first.bands={canvas,worker,size,detach};
+      observer.observe(canvas);
+      document.addEventListener("visibilitychange",sync);
+      window.addEventListener("pagehide",discardBands);
+      worker.onmessage=({data})=>{
+        if(data==="painted"){bands.ready=true;canvas.dataset.ifLive=""}
+        else if(data==="arrived")bands.arrived=true;
+        else discardBands();
+      };
+      worker.onerror=worker.onmessageerror=discardBands;
+      worker.postMessage({canvas:off,span:first.seconds,direct2D},[off]);
+      worker.postMessage({size});
+      sync();
+    }catch{discardBands()}
+  }
+  if(first.path==="participate"&&first.seconds){
+    requestAnimationFrame(prepareBands);
+    const pre=document.createElement("link");
+    pre.rel="preload";pre.as="image";pre.type="image/webp";
+    pre.href=window.matchMedia("(max-width: 600px)").matches?"/assets/faixas-768-703f731d6ad9.webp":"/assets/faixas-1440-e5273504d061.webp";
+    pre.dataset.interfoldHeroPreload="/assets/faixas-1440-e5273504d061.webp";
+    pre.fetchPriority="high";
+    document.head.appendChild(pre);
+  }
+
+  // Prepare the renderer on navigation intent, never on a slow connection.
+  function onIntent(event){
+    if(!mayPreload()||current?.path===""||warming||window.scrollY>8)return;
+    const link=event.target.closest?.("a[href]");
+    if(link?.origin===location.origin && link.pathname==="/" && !link.hash)warmMoon({path:""},"low");
+  }
+  for(const event of ["pointerover","focusin","pointerdown"]){
+    document.addEventListener(event,onIntent,{capture:true,passive:true});
+  }
+  window.addEventListener('pagehide',discardMoon);
+  // Pagehide is too late to replace the current history state in some
+  // browsers. Commit while the document is active and keep one last
+  // tab-local offset for a reload in the middle of an ongoing scroll.
+  let timer=0;
+  function remember(updateHistory){
+    if(!current)return;
+    const y=Math.max(0,window.scrollY);
+    try{sessionStorage.setItem(readerKey(current.path),String(y))}catch{}
+    if(updateHistory){
+      try{history.replaceState({...history.state,interfoldReader:current.path,interfoldScrollY:y},"")}catch{}
+    }
+  }
+  window.addEventListener("scroll",()=>{
+    clearTimeout(timer);
+    const origin=current;
+    timer=setTimeout(()=>{if(current===origin)remember(true)},120);
+  },{passive:true});
+  window.addEventListener("pagehide",()=>{clearTimeout(timer);remember(false)});
+})();
+    </script>
   </head>
 
   <body>
@@ -46,7 +387,7 @@
         [data-content-reveal],
         .interfold-header-transition a,
         .interfold-header-transition nav > div,
-        .interfold-hero-transition img,
+        .interfold-hero-transition img:not([data-orb-poster]),
         [data-name="Desktop"] > .relative.isolate > div {
           opacity: 1 !important;
           transform: none !important;

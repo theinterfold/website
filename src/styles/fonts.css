@@ -1,17 +1,9 @@
 @font-face {
-  font-family: "Office_Code_Pro:Medium";
-  src: url("/fonts/OfficeCodePro-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: block;
-}
-
-@font-face {
   font-family: "ABC_Gramercy";
   src: url("/fonts/ABCGramercy-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -19,7 +11,7 @@
   src: url("/fonts/OfficeCodePro-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 html {
@@ -31,16 +23,26 @@ html {
 [class*="font-['ABC_Gramercy:Regular',sans-serif]"],
 [class*="font-['ABC_Gramercy',sans-serif]"],
 text[font-family="ABC Gramercy"] {
-  font-family: "ABC_Gramercy", sans-serif;
+  font-family: "ABC_Gramercy", "Gramercy Fallback", sans-serif;
   font-optical-sizing: none;
   font-style: normal;
   font-weight: 400;
 }
 
 [class*="font-['Office_Code_Pro:Medium',sans-serif]"] {
-  font-family: "Office_Code_Pro", sans-serif;
+  font-family: "Office_Code_Pro", "Courier New", monospace;
 }
 
 [class*="font-['Office_Code_Pro',sans-serif]"] {
-  font-family: "Office_Code_Pro", sans-serif;
+  font-family: "Office_Code_Pro", "Courier New", monospace;
+}
+
+/* Approximate the heading widths and line metrics while the first font loads. */
+@font-face {
+  font-family: "Gramercy Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 101.44%;
+  ascent-override: 105.68%;
+  descent-override: 36.68%;
+  line-gap-override: 0%;
 }

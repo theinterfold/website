@@ -1,4 +1,3 @@
-import { DesktopFooter } from "../../imports/Desktop/Desktop";
 import { SectionLabel } from "./SectionLabel";
 
 // Website copy supplied by the team on May 28, 2026. Auction terms remain
@@ -30,7 +29,7 @@ export function WebsiteLegalPage({ page }: { page: keyof typeof legalPages }) {
   const { title, paragraphs } = legalPages[page];
 
   return (
-    <div className="interfold-page-transition min-h-screen overflow-x-clip bg-white text-[#3a5e3c] xl:pt-[63px]">
+    <div className="interfold-page-transition overflow-x-clip bg-white text-[#3a5e3c] xl:pt-[63px]">
       <main className="px-4 pb-16 pt-10 md:px-8 md:pb-24 md:pt-14">
         <article className="mx-auto max-w-[760px]" aria-labelledby="website-legal-title">
           <header className="border-b border-[#3a5e3c]/25 pb-8 md:pb-10">
@@ -58,7 +57,6 @@ export function WebsiteLegalPage({ page }: { page: keyof typeof legalPages }) {
         </article>
       </main>
 
-      <DesktopFooter />
     </div>
   );
 }

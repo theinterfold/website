@@ -21,6 +21,7 @@ export function SiteHeaderChrome({
   variant = "responsive",
   layout,
   governance = false,
+  animateSymbol = true,
   homeHref = "/",
   HomeLink = "a",
   brandLinkProps,
@@ -64,7 +65,7 @@ export function SiteHeaderChrome({
         <div className={selectedLayout === "current" ? "site-header-identity" : "site-header-lockup"}>
           <div className="site-header-symbol-slot">
             <HomeLink {...symbolLinkProps} href={homeHref} aria-hidden="true" tabIndex={-1} className="site-header-symbol">
-              <InterfoldSymbol animated lockup />
+              <InterfoldSymbol animated={animateSymbol} lockup />
             </HomeLink>
           </div>
           <div className="site-header-brand-slot">

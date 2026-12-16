@@ -63,6 +63,7 @@ export function SiteMobileHeader({
       {SHOW_MOBILE_MENU_TUNER ? <MobileMenuTuner /> : null}
       <div className={`sticky top-0 z-50 ${className}`}>
         <SiteHeaderChrome
+          animateSymbol={false}
           variant="mobile"
           className={`${backgroundClassName} transition-colors duration-[720ms]`}
           brandLinkProps={brandMenu.trigger("wordmark")}

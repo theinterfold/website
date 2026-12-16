@@ -1,8 +1,11 @@
-import { useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { HelpNetwork, GoDeeper } from "../../app/components/ExploreSections";
+import { HomeDrawing } from "../../app/components/HomeDrawing";
+import { memo, useContext, useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import svgPaths from "./svg-coxcrzwjvg";
 import { ExecutionFlowReveal, EXECUTION_FLOW_PEN_EASE, ExecutionFlowPaint } from "../../app/components/ExecutionFlowReveal";
+import { PointArtwork } from "../../app/components/PointArtwork";
 import imgChatGptImageApr232026051856Pm11 from "./a80fa66d44b0ff61c570b989d6fb551d46380225.webp";
 import imgChatGptImageApr232026051856Pm12 from "./2ed5559bf52ac38f0d906307f0ed5c48d52a224a.webp";
 import imgChatGptImageApr232026051856Pm13 from "./5358f3e3b9a49f0d5d69994ddaa8f725c44612c4.webp";
@@ -12,13 +15,10 @@ import boundlessLogo from "./boundless-logo.svg";
 import legionLogo from "./legion-logo.svg";
 import taikoLogo from "./taiko-h-mono.svg";
 import etmStackedLogo from "./encrypt-mempool-stacked.svg";
-import { ExploreResourceIcon } from "../../app/components/ExploreResourceIcon";
-import { SiteFooter } from "../../../packages/site-header/lib";
 import { HeroImage, homeHeroSources } from "../../app/components/HeroImage";
-import { HoverArrowContent, UnderlinedArrowLink } from "../../app/components/HoverArrowLink";
+import { HoverArrowContent } from "../../app/components/HoverArrowLink";
 import { LineReveal } from "../../app/components/LineReveal";
 import { NetworkStrip } from "../../app/components/NetworkStrip";
-import { participationPaths } from "../../app/components/participationPaths";
 import { BUTTON_SIZE, SUPPORTING_LINE, TITLE_BLOCK_GAP } from "../../app/components/titleBlock";
 import { LineRevealAuto } from "../../app/components/LineRevealAuto";
 import { ScrollFadeIn } from "../../app/components/ScrollFadeIn";
@@ -264,7 +264,7 @@ function Frame22() {
           <p className="leading-[0.95] mb-0">Fairer market</p>
           <p className="leading-[0.95]">mechanisms</p>
         </div>
-        <p className="leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Sealed-bid and batch auctions where bids remain private while outcomes remain verifiable.</p>
+        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Sealed-bid and batch auctions where bids remain private while outcomes remain verifiable.</p>
       </div>
     </div>
   );
@@ -278,7 +278,7 @@ function Frame24() {
           <p className="leading-[0.95] mb-0">Stronger democratic</p>
           <p className="leading-[0.95]">systems</p>
         </div>
-        <p className="leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Confidential ballots with verifiable tallying, receipt-free voting, and no trusted ballot operator.</p>
+        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Confidential ballots with verifiable tallying, receipt-free voting, and no trusted ballot operator.</p>
       </div>
     </div>
   );
@@ -292,7 +292,7 @@ function Frame25() {
           <p className="leading-[0.95] mb-0">Collaborative</p>
           <p className="leading-[0.95]">Intelligence</p>
         </div>
-        <p className="leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Multiple parties compute across sensitive data and produce shared results without revealing the underlying inputs.</p>
+        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Multiple parties compute across sensitive data and produce shared results without revealing the underlying inputs.</p>
       </div>
     </div>
   );
@@ -310,7 +310,7 @@ function Frame23() {
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
               <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
               <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <img alt="" className="absolute bottom-0 h-auto left-1/2 max-w-none w-[185.58%] -translate-x-1/2 translate-y-[28px]" decoding="async" loading="lazy" src={imgChatGptImageApr232026051856Pm11} />
+                <PointArtwork kind={0} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[185.58%] -translate-x-1/2 translate-y-[28px]" src={imgChatGptImageApr232026051856Pm11} />
               </div>
             </div>
           </div>
@@ -325,7 +325,7 @@ function Frame23() {
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
               <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
               <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <img alt="" className="absolute bottom-0 h-auto left-1/2 max-w-none w-[155.47%] -translate-x-1/2 translate-y-[10px]" decoding="async" loading="lazy" src={imgChatGptImageApr232026051856Pm12} />
+                <PointArtwork kind={1} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[155.47%] -translate-x-1/2 translate-y-[10px]" src={imgChatGptImageApr232026051856Pm12} />
               </div>
             </div>
           </div>
@@ -340,7 +340,7 @@ function Frame23() {
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
               <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
               <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <img alt="" className="absolute bottom-0 h-auto left-1/2 max-w-none w-[159.86%] -translate-x-1/2 translate-y-[12px]" decoding="async" loading="lazy" src={imgChatGptImageApr232026051856Pm13} />
+                <PointArtwork kind={2} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[159.86%] -translate-x-1/2 translate-y-[12px]" src={imgChatGptImageApr232026051856Pm13} />
               </div>
             </div>
           </div>
@@ -355,305 +355,6 @@ function Frame19() {
     <div className="relative bg-[#d9fce8] content-stretch flex flex-col gap-[64px] md:gap-[96px] items-center justify-center py-[64px] md:py-[112px] w-full">
       <Frame16 />
       <Frame23 />
-    </div>
-  );
-}
-
-function Frame8() {
-  return (
-    <div className={`content-stretch flex flex-col ${TITLE_BLOCK_GAP} items-center not-italic relative shrink-0 text-[#d4f6da] text-center w-full md:w-[540px] px-4 md:px-0`}>
-      <ScrollFadeIn className="w-full">
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] relative shrink-0 text-[#d4f6da]/55 text-[14px] tracking-[1.4px] uppercase w-full">Participate</p>
-      </ScrollFadeIn>
-      <h2 className="font-['ABC_Gramercy:Regular',sans-serif] leading-[0.95] relative shrink-0 text-[32px] tracking-[-0.96px] w-full">
-        <LineRevealAuto delay={0.1} text="Help form the network." />
-      </h2>
-      <ScrollFadeIn className="w-full flex justify-center" delay={0.2}>
-        <p className={`${SUPPORTING_LINE} relative shrink-0 text-[#d4f6da]/55 w-full md:w-[440px]`}>Operate the network, build applications, or bring new use cases to Interfold.</p>
-      </ScrollFadeIn>
-    </div>
-  );
-}
-
-// The route into the Participate page. It was a text link; it is a button now,
-// one column wide like the How Interfold Works button, so the two actions that
-// close a section read as the same thing. It sits on #121718, where the
-// Participate page already fills its secondary buttons this way.
-function ExploreParticipateCta() {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <a
-      className={`group bg-[rgba(193,217,191,0.8)] content-stretch flex ${BUTTON_SIZE} items-center justify-center px-6 relative shrink-0 w-full transition-colors hover:bg-[#3a5e3c]`}
-      href="/participate"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <AnimatedButtonContent
-        isHovered={isHovered}
-        textClassName="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] text-center whitespace-nowrap transition-colors group-hover:text-[#82f5ad]"
-      >
-        Explore all ways to participate
-      </AnimatedButtonContent>
-    </a>
-  );
-}
-
-function Frame9() {
-  return (
-    <div className="content-stretch flex w-full flex-col items-center gap-[48px]">
-      <div className={`${THREE_COLUMN_GRID_CLASS} items-start gap-y-[40px]`}>
-        {participationPaths.map((path, index) => (
-          <ScrollFadeIn className="w-full" delay={0.3 + index * 0.1} key={path.title}>
-            <div className="flex flex-col items-start gap-[8px] text-left">
-              <p className="font-['ABC_Gramercy:Regular',sans-serif] text-[24px] leading-[1.1] tracking-[-0.72px] text-[#d9fce8]">
-                {path.title}
-              </p>
-              <p className={`${SUPPORTING_LINE} text-[#d4f6da]/55`}>{path.body}</p>
-              <UnderlinedArrowLink
-                className="mt-[8px] inline-flex text-[#82f5ad]"
-                href={path.href}
-                textClassName="font-['Office_Code_Pro:Medium',sans-serif] text-[12px] uppercase leading-[1.2] tracking-[1.4px] text-current md:text-[14px]"
-              >
-                {path.cta}
-              </UnderlinedArrowLink>
-            </div>
-          </ScrollFadeIn>
-        ))}
-      </div>
-      <div className={THREE_COLUMN_GRID_CLASS}>
-        <ScrollFadeIn className="md:col-start-2" delay={0.6}>
-          <ExploreParticipateCta />
-        </ScrollFadeIn>
-      </div>
-    </div>
-  );
-}
-
-function Frame10() {
-  return (
-    <div className="content-stretch flex w-full flex-col items-center justify-center gap-[96px] relative shrink-0">
-      <Frame8 />
-      <Frame9 />
-    </div>
-  );
-}
-
-function Frame11() {
-  return (
-    <div id="participate" className="relative bg-[#121718] content-stretch flex flex-col items-center justify-center py-[64px] md:py-[112px] w-full">
-      <Frame10 />
-    </div>
-  );
-}
-
-function Frame18() {
-  return (
-    <div className={`content-stretch flex flex-col ${TITLE_BLOCK_GAP} items-center not-italic relative shrink-0 text-center w-full md:w-[597px] px-4 md:px-0`}>
-      <ScrollFadeIn className="w-full">
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] relative shrink-0 text-[#8a9c90] text-[14px] tracking-[1.4px] uppercase w-full">Explore</p>
-      </ScrollFadeIn>
-      <h2 className="font-['ABC_Gramercy:Regular',sans-serif] leading-[0.95] relative shrink-0 text-[#3a5e3c] text-[32px] tracking-[-0.96px] w-full">
-        <LineRevealAuto delay={0.1} text="Go deeper." />
-      </h2>
-      <ScrollFadeIn className="w-full flex justify-center" delay={0.2}>
-        <p className={`${SUPPORTING_LINE} relative shrink-0 text-[#687d71] w-full md:w-[440px]`}>Explore how Interfold works, why confidential coordination matters, and what is live now.</p>
-      </ScrollFadeIn>
-    </div>
-  );
-}
-
-function Frame3() {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <a
-      className={`group bg-[rgba(193,217,191,0.8)] content-stretch flex ${BUTTON_SIZE} items-center justify-center relative shrink-0 w-full transition-colors hover:bg-[#3a5e3c]`}
-      href="https://docs.theinterfold.com/"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <AnimatedButtonContent
-        isExternal
-        isHovered={isHovered}
-        textClassName="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] text-center whitespace-nowrap transition-colors group-hover:text-[#82f5ad]"
-      >
-        Explore Docs
-      </AnimatedButtonContent>
-    </a>
-  );
-}
-
-function Frame26() {
-  return (
-    <div className="bg-white content-stretch flex h-full flex-col gap-[16px] items-start p-[8px] relative shrink-0 w-full max-w-none transition-colors hover:bg-[#d9fce8] focus-within:bg-[#d9fce8]">
-      <div className="h-0 relative shrink-0 w-full">
-        <div className="absolute inset-[-2.89px_0_0_0]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 2.88577">
-            <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="324" y1="1.44289" y2="1.44289" />
-          </svg>
-        </div>
-      </div>
-      <div className="flex h-[71px] w-[55px] shrink-0 items-end justify-center">
-        <ExploreResourceIcon className="h-full w-auto text-[#3a5e3c]" kind="docs" />
-      </div>
-      <div className="content-stretch flex min-h-[104px] flex-col gap-[8px] items-start relative shrink-0 w-full">
-        <div className="h-0 relative shrink-0 w-full">
-          <div className="absolute inset-[-1px_0_0_0]">
-            <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 1">
-              <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" x2="324" y1="0.5" y2="0.5" />
-            </svg>
-          </div>
-        </div>
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] tracking-[1.4px] uppercase whitespace-nowrap">DOCS</p>
-        <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Technical documentation, references, and implementation details.</p>
-      </div>
-      <div className="mt-auto w-full">
-        <Frame3 />
-      </div>
-    </div>
-  );
-}
-
-function Frame27() {
-  return (
-    <div className="content-stretch flex h-full items-start relative shrink-0 w-full">
-      <div className="content-stretch flex h-full items-center relative shrink-0 w-full">
-        <Frame26 />
-      </div>
-    </div>
-  );
-}
-
-function Frame4() {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <a
-      className={`group bg-[rgba(193,217,191,0.8)] content-stretch flex ${BUTTON_SIZE} items-center justify-center relative shrink-0 w-full transition-colors hover:bg-[#3a5e3c]`}
-      href="https://blog.theinterfold.com/tag/confidential-coordination"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <AnimatedButtonContent
-        isExternal
-        isHovered={isHovered}
-        textClassName="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] text-center whitespace-nowrap transition-colors group-hover:text-[#82f5ad]"
-      >
-        Read essays
-      </AnimatedButtonContent>
-    </a>
-  );
-}
-
-function Frame28() {
-  return (
-    <div className="bg-white content-stretch flex h-full flex-col gap-[16px] items-start p-[8px] relative shrink-0 w-full max-w-none transition-colors hover:bg-[#d9fce8] focus-within:bg-[#d9fce8]">
-      <div className="h-0 relative shrink-0 w-full">
-        <div className="absolute inset-[-2.89px_0_0_0]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 2.88577">
-            <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="324" y1="1.44289" y2="1.44289" />
-          </svg>
-        </div>
-      </div>
-      <div className="flex h-[71px] w-[55px] shrink-0 items-end justify-center">
-        <ExploreResourceIcon className="h-full w-auto text-[#3a5e3c]" kind="essays" />
-      </div>
-      <div className="content-stretch flex min-h-[104px] flex-col gap-[8px] items-start relative shrink-0 w-full">
-        <div className="h-0 relative shrink-0 w-full">
-          <div className="absolute inset-[-1px_0_0_0]">
-            <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 1">
-              <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" x2="324" y1="0.5" y2="0.5" />
-            </svg>
-          </div>
-        </div>
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] tracking-[1.4px] uppercase whitespace-nowrap">essays</p>
-        <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Writing on confidential coordination and the architecture behind the network.</p>
-      </div>
-      <div className="mt-auto w-full">
-        <Frame4 />
-      </div>
-    </div>
-  );
-}
-
-function Frame5() {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <a
-      className={`group bg-[rgba(193,217,191,0.8)] content-stretch flex ${BUTTON_SIZE} items-center justify-center relative shrink-0 w-full transition-colors hover:bg-[#3a5e3c]`}
-      href="https://blog.theinterfold.com/"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <AnimatedButtonContent
-        isExternal
-        isHovered={isHovered}
-        textClassName="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] text-center whitespace-nowrap transition-colors group-hover:text-[#82f5ad]"
-      >
-        Read the blog
-      </AnimatedButtonContent>
-    </a>
-  );
-}
-
-function Frame29() {
-  return (
-    <div className="bg-white content-stretch flex h-full flex-col gap-[16px] items-start p-[8px] relative shrink-0 w-full max-w-none transition-colors hover:bg-[#d9fce8] focus-within:bg-[#d9fce8]">
-      <div className="h-0 relative shrink-0 w-full">
-        <div className="absolute inset-[-2.89px_0_0_0]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 2.88577">
-            <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="324" y1="1.44289" y2="1.44289" />
-          </svg>
-        </div>
-      </div>
-      <div className="flex h-[71px] w-[55px] shrink-0 items-end justify-center">
-        <ExploreResourceIcon className="h-full w-auto text-[#3a5e3c]" kind="blog" />
-      </div>
-      <div className="content-stretch flex min-h-[104px] flex-col gap-[8px] items-start relative shrink-0 w-full">
-        <div className="h-0 relative shrink-0 w-full">
-          <div className="absolute inset-[-1px_0_0_0]">
-            <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 324 1">
-              <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" x2="324" y1="0.5" y2="0.5" />
-            </svg>
-          </div>
-        </div>
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[#3a5e3c] text-[14px] tracking-[1.4px] uppercase whitespace-nowrap">BLOG</p>
-        <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Updates, research notes, and ecosystem announcements.</p>
-      </div>
-      <div className="mt-auto w-full">
-        <Frame5 />
-      </div>
-    </div>
-  );
-}
-
-function Frame30() {
-  return (
-    <div className="content-stretch grid grid-cols-1 gap-[16px] items-stretch justify-center relative shrink-0 w-full px-4 md:grid-cols-3 md:auto-rows-fr md:px-8 lg:w-[1052px] lg:max-w-[calc(100%_-_64px)] lg:px-0">
-      <ScrollFadeIn className="h-full w-full" delay={0.1}>
-        <Frame27 />
-      </ScrollFadeIn>
-      <ScrollFadeIn className="h-full w-full" delay={0.2}>
-        <div className="content-stretch flex h-full items-center relative shrink-0 w-full">
-          <Frame28 />
-        </div>
-      </ScrollFadeIn>
-      <ScrollFadeIn className="h-full w-full" delay={0.5}>
-        <div className="content-stretch flex h-full items-center relative shrink-0 w-full">
-          <Frame29 />
-        </div>
-      </ScrollFadeIn>
-    </div>
-  );
-}
-
-function Frame20() {
-  return (
-    <div className="relative bg-white content-stretch flex flex-col gap-[64px] md:gap-[96px] items-center pb-[64px] md:pb-[224px] pt-[64px] md:pt-[112px] w-full">
-      <Frame18 />
-      <Frame30 />
     </div>
   );
 }
@@ -843,19 +544,31 @@ const executionFlowGlowRoutes = executionFlowLinePaths.map(({ d }, pathIndex) =>
     const y1 = start.y - dy * (routeOffset + distances[index]);
     return { polygon, x1, y1, x2: x1 + dx * journey.length, y2: y1 + dy * journey.length, travel: [0, journey.midpoint, journey.length].map((distance) => `${dx * distance} ${dy * distance}`).join(";") };
   });
-  return { d, segments, stops, begin: `${-journey.phase * executionFlowCycleDuration}s` };
+  // The halo needs padding around its own path, not the whole illustration.
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const x = Math.floor(Math.min(...xs)) - 12, y = Math.floor(Math.min(...ys)) - 12;
+  const bounds = { x, y, width: Math.ceil(Math.max(...xs)) + 12 - x, height: Math.ceil(Math.max(...ys)) + 12 - y };
+  return { d, segments, stops, bounds, begin: `${-journey.phase * executionFlowCycleDuration}s` };
 });
 
 function ExecutionFlowSvgGlows({ isHidden, id }: { isHidden: boolean; id: string }) {
 
   return (
     <g aria-hidden="true" data-execution-flow-overlay="" className={`pointer-events-none transition-opacity duration-200 ${isHidden ? "opacity-0" : "opacity-100"}`}>
+      <ExecutionFlowGlowPaths id={id} />
+    </g>
+  );
+}
+
+const ExecutionFlowGlowPaths = memo(function ExecutionFlowGlowPaths({ id }: { id: string }) {
+  return (
+    <>
       <defs>
-        <filter id={`${id}-blur`} filterUnits="userSpaceOnUse" x="-20" y="-20" width={executionFlowViewBox.width + 40} height={executionFlowViewBox.height + 40} colorInterpolationFilters="sRGB">
-          <feGaussianBlur stdDeviation="1.4333333333" />
-        </filter>
-        {executionFlowGlowRoutes.map(({ segments, stops, begin }, routeIndex) => (
+        {executionFlowGlowRoutes.map(({ segments, stops, bounds, begin }, routeIndex) => (
           <g key={routeIndex}>
+            <filter id={`${id}-blur-${routeIndex}`} filterUnits="userSpaceOnUse" {...bounds} colorInterpolationFilters="sRGB">
+              <feGaussianBlur stdDeviation="1.4333333333" />
+            </filter>
             {/* Share only the stops within a route. Each segment retains its
                 own direction, length, offset and animated transform. */}
             {[false, true].map((paint) => (
@@ -868,7 +581,7 @@ function ExecutionFlowSvgGlows({ isHidden, id }: { isHidden: boolean; id: string
                 <animateTransform attributeName="gradientTransform" type="translate" values={segment.travel} begin={begin} dur={`${executionFlowCycleDuration}s`} calcMode="spline" keyTimes="0;0.5;1" keySplines={`${executionFlowGlowSpline};${executionFlowGlowSpline}`} repeatCount="indefinite" />
               </linearGradient>
             )))}
-            <mask id={`${id}-mask-${routeIndex}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width={executionFlowViewBox.width + 40} height={executionFlowViewBox.height + 40} style={{ maskType: "luminance" }}>
+            <mask id={`${id}-mask-${routeIndex}`} maskUnits="userSpaceOnUse" {...bounds} style={{ maskType: "luminance" }}>
               {segments.map(({ polygon }, segmentIndex) => <polygon key={segmentIndex} points={polygon} fill={`url(#${id}-${routeIndex}-${segmentIndex})`} />)}
             </mask>
             {/* Paint the light into the base stroke instead of compositing a
@@ -884,12 +597,12 @@ function ExecutionFlowSvgGlows({ isHidden, id }: { isHidden: boolean; id: string
       </defs>
       {executionFlowGlowRoutes.map(({ d }, routeIndex) => (
         <g key={routeIndex} mask={`url(#${id}-mask-${routeIndex})`}>
-          <path d={d} stroke="#82F5AD" strokeWidth={executionFlowStrokeWidth} strokeMiterlimit="10" strokeOpacity="0.2" filter={`url(#${id}-blur)`} />
+          <path d={d} stroke="#82F5AD" strokeWidth={executionFlowStrokeWidth} strokeMiterlimit="10" strokeOpacity="0.2" filter={`url(#${id}-blur-${routeIndex})`} />
         </g>
       ))}
-    </g>
+    </>
   );
-}
+});
 
 type ExecutionFlowInputSquareProps = {
   d: string;
@@ -1413,13 +1126,47 @@ export function AnimatedExecutionModelGraphic() {
   );
 }
 
-function Group({
-  hoveredZone,
-  setHoveredZone,
-}: {
+const executionSteps = [
+  {
+    zone: "inputs",
+    number: "01",
+    title: "Encrypted inputs",
+    description: "Sensitive data remains private during execution.",
+  },
+  {
+    zone: "nodes",
+    number: "02",
+    title: "Threshold decryption",
+    description: "Ciphernode committees use threshold decryption so no single party controls decryption.",
+  },
+  {
+    zone: "output",
+    number: "03",
+    title: "Verifiable outcomes",
+    description: "Results can be verified without revealing the private inputs behind them.",
+  },
+] as const;
+
+type ExecutionHoverProps = {
   hoveredZone: ExecutionFlowHoverZone;
   setHoveredZone: (zone: ExecutionFlowHoverZone) => void;
-}) {
+};
+
+function executionZoneEvents(
+  zone: Exclude<ExecutionFlowHoverZone, null>,
+  setZone: ExecutionHoverProps["setHoveredZone"],
+) {
+  const clear = () => setZone(null);
+  return {
+    onPointerEnter(event: ReactPointerEvent<HTMLDivElement>) {
+      if (event.pointerType !== "touch") setZone(zone);
+    },
+    onPointerLeave: clear,
+    onPointerCancel: clear,
+  };
+}
+
+function Group({ hoveredZone, setHoveredZone }: ExecutionHoverProps) {
   const tagClass = (zone: Exclude<ExecutionFlowHoverZone, null>) => {
     const opacity = hoveredZone && hoveredZone !== zone ? "opacity-50" : "opacity-100";
 
@@ -1428,93 +1175,53 @@ function Group({
 
   return (
     <ExecutionFlowReveal>
-    <div className="grid-cols-[1fr] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0 w-[calc(100vw-64px)] max-w-[1052px]">
-      <Layer hoveredZone={hoveredZone} />
-      <div className={`${tagClass("inputs")} ml-[14.639%] mt-0`} data-execution-flow-tag="">
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">01</p>
+      <div className="grid-cols-[1fr] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0 w-[calc(100vw-64px)] max-w-[1052px]">
+        <Layer hoveredZone={hoveredZone} />
+        <div className={`${tagClass("inputs")} ml-[14.639%] mt-0`} data-execution-flow-tag="">
+          <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">01</p>
+        </div>
+        <div className={`${tagClass("nodes")} ml-[48.479%] mt-0`} data-execution-flow-tag="">
+          <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">02</p>
+        </div>
+        <div className={`${tagClass("output")} ml-[82.319%] mt-0`} data-execution-flow-tag="">
+          <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">03</p>
+        </div>
+        {executionSteps.map(({ zone }) => (
+          <div
+            key={zone}
+            aria-hidden="true"
+            className={`if-chart-zone if-chart-zone--${zone}`}
+            {...executionZoneEvents(zone, setHoveredZone)}
+          />
+        ))}
       </div>
-      <div className={`${tagClass("nodes")} ml-[48.479%] mt-0`} data-execution-flow-tag="">
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">02</p>
-      </div>
-      <div className={`${tagClass("output")} ml-[82.319%] mt-0`} data-execution-flow-tag="">
-        <p className="font-['Office_Code_Pro:Medium',sans-serif] leading-[1.075] not-italic relative shrink-0 text-[14px] text-white tracking-[1.4px] uppercase whitespace-nowrap">03</p>
-      </div>
-      <div aria-hidden="true" className="absolute left-0 top-0 z-10 h-full w-[32.319%]" onMouseEnter={() => setHoveredZone("inputs")} />
-      <div aria-hidden="true" className="absolute left-[33.84%] top-0 z-10 h-full w-[32.319%]" onMouseEnter={() => setHoveredZone("nodes")} />
-      <div aria-hidden="true" className="absolute left-[67.681%] top-0 z-10 h-full w-[32.319%]" onMouseEnter={() => setHoveredZone("output")} />
-    </div>
     </ExecutionFlowReveal>
   );
 }
 
-function getExecutionModelCardClass(zone: Exclude<ExecutionFlowHoverZone, null>, hoveredZone: ExecutionFlowHoverZone) {
-  const base = "content-stretch flex flex-col gap-[16px] items-start justify-center p-[8px] relative shrink-0 w-full max-w-none transition-[background-color,opacity] duration-200";
-  const background = hoveredZone === zone ? "bg-[#d9fce8]" : "bg-white";
-  const opacity = hoveredZone && hoveredZone !== zone ? "opacity-50" : "opacity-100";
-
-  return `${base} ${background} ${opacity}`;
-}
-
-function Frame31({
-  hoveredZone,
-  setHoveredZone,
-}: {
-  hoveredZone: ExecutionFlowHoverZone;
-  setHoveredZone: (zone: ExecutionFlowHoverZone) => void;
-}) {
+// The mobile layout already reveals the entire section as a single unit.
+export function ExecutionModelSteps({ hoveredZone, setHoveredZone }: Partial<ExecutionHoverProps>) {
   return (
-    <div className="content-stretch grid grid-cols-1 gap-[16px] items-start relative shrink-0 w-full px-4 md:grid-cols-3 md:px-8 lg:w-[1052px] lg:max-w-[calc(100%_-_64px)] lg:px-0">
-      <ScrollFadeIn className="w-full" delay={0.1}>
-        <div className={getExecutionModelCardClass("inputs", hoveredZone)} onMouseEnter={() => setHoveredZone("inputs")}>
-          <div className="h-0 relative shrink-0 w-full">
-            <div className="absolute inset-[-2.89px_0_0_0]">
-              <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 340 2.88577">
-                <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="340" y1="1.44289" y2="1.44289" />
-              </svg>
-            </div>
+    <div className="if-steps">
+      {executionSteps.map(({ zone, number, title, description }, index) => {
+        const step = (
+          <div
+            key={zone}
+            className={hoveredZone === zone ? "if-step if-lit" : "if-step"}
+            {...(setHoveredZone && executionZoneEvents(zone, setHoveredZone))}
+          >
+            <span className="if-number">{number}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
           </div>
-          <div className="font-['Office_Code_Pro:Medium',sans-serif] leading-[0] not-italic relative shrink-0 text-[#3a5e3c] text-[0px] tracking-[1.4px] uppercase whitespace-nowrap">
-            <p className="leading-[1.075] mb-0 text-[#3a5e3c] text-[14px]">01</p>
-            <p className="leading-[1.075] mb-0 text-[14px]">Encrypted</p>
-            <p className="leading-[1.075] text-[14px]">inputs</p>
-          </div>
-          <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Sensitive data remains private during execution.</p>
-        </div>
-      </ScrollFadeIn>
-      <ScrollFadeIn className="w-full" delay={0.2}>
-        <div className={getExecutionModelCardClass("nodes", hoveredZone)} onMouseEnter={() => setHoveredZone("nodes")}>
-          <div className="h-0 relative shrink-0 w-full">
-            <div className="absolute inset-[-2.89px_0_0_0]">
-              <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 340 2.88577">
-                <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="340" y1="1.44289" y2="1.44289" />
-              </svg>
-            </div>
-          </div>
-          <div className="font-['Office_Code_Pro:Medium',sans-serif] leading-[0] not-italic relative shrink-0 text-[#3a5e3c] text-[0px] tracking-[1.4px] uppercase whitespace-nowrap">
-            <p className="leading-[1.075] mb-0 text-[#3a5e3c] text-[14px] whitespace-pre">02</p>
-            <p className="leading-[1.075] mb-0 text-[14px] whitespace-pre">{`Threshold `}</p>
-            <p className="leading-[1.075] text-[14px] whitespace-pre">decryption</p>
-          </div>
-          <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Ciphernode committees use threshold decryption so no single party controls decryption.</p>
-        </div>
-      </ScrollFadeIn>
-      <ScrollFadeIn className="w-full" delay={0.3}>
-        <div className={getExecutionModelCardClass("output", hoveredZone)} onMouseEnter={() => setHoveredZone("output")}>
-          <div className="h-0 relative shrink-0 w-full">
-            <div className="absolute inset-[-2.89px_0_0_0]">
-              <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 340 2.88577">
-                <line id="Line 1934" stroke="var(--stroke-0, #3A5E3C)" strokeWidth="2.88577" x2="340" y1="1.44289" y2="1.44289" />
-              </svg>
-            </div>
-          </div>
-          <div className="font-['Office_Code_Pro:Medium',sans-serif] leading-[0] not-italic relative shrink-0 text-[#3a5e3c] text-[0px] tracking-[1.4px] uppercase whitespace-nowrap">
-            <p className="leading-[1.075] mb-0 text-[#3a5e3c] text-[14px] whitespace-pre">03</p>
-            <p className="leading-[1.075] mb-0 text-[14px] whitespace-pre">{`Verifiable `}</p>
-            <p className="leading-[1.075] text-[14px] whitespace-pre">outcomes</p>
-          </div>
-          <p className="font-['ABC_Gramercy:Regular',sans-serif] leading-[1.075] min-w-full not-italic relative shrink-0 text-[#3a5e3c] text-[14px] w-[min-content]">Results can be verified without revealing the private inputs behind them.</p>
-        </div>
-      </ScrollFadeIn>
+        );
+
+        return setHoveredZone ? (
+          <ScrollFadeIn key={zone} className="if-unit" delay={(index + 1) / 10}>
+            {step}
+          </ScrollFadeIn>
+        ) : step;
+      })}
     </div>
   );
 }
@@ -1542,7 +1249,21 @@ function HowItWorksCta() {
 
 function Frame15() {
   const [hoveredZone, setHoveredZone] = useState<ExecutionFlowHoverZone>(null);
-  const executionHoverZones: Exclude<ExecutionFlowHoverZone, null>[] = ["inputs", "nodes", "output"];
+
+  useEffect(() => {
+    const clear = () => setHoveredZone(null);
+    const onVisibilityChange = () => {
+      if (document.hidden) clear();
+    };
+    window.addEventListener("blur", clear);
+    window.addEventListener("resize", clear);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("blur", clear);
+      window.removeEventListener("resize", clear);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   return (
     <div
@@ -1551,26 +1272,12 @@ function Frame15() {
     >
       <Frame14 />
       <div className="content-stretch relative flex flex-col gap-[64px] md:gap-[96px] items-center w-full">
-        {/* The three hover columns are full height, so they have to stop at the
-            bottom of the cards. Spanning the whole section put them over the
-            button below, which then could be neither hovered nor clicked, and
-            left a card lit while the pointer was already down on the button. */}
         <div
           className="content-stretch relative flex flex-col gap-[64px] md:gap-[96px] items-center w-full"
-          onMouseLeave={() => setHoveredZone(null)}
+          onPointerLeave={() => setHoveredZone(null)}
         >
           <Group hoveredZone={hoveredZone} setHoveredZone={setHoveredZone} />
-          <Frame31 hoveredZone={hoveredZone} setHoveredZone={setHoveredZone} />
-          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-30 hidden w-[1052px] max-w-[calc(100%_-_64px)] -translate-x-1/2 grid-cols-3 gap-[16px] md:grid">
-            {executionHoverZones.map((zone) => (
-              <div
-                aria-hidden="true"
-                className="pointer-events-auto"
-                key={zone}
-                onMouseEnter={() => setHoveredZone(zone)}
-              />
-            ))}
-          </div>
+          <ExecutionModelSteps hoveredZone={hoveredZone} setHoveredZone={setHoveredZone} />
         </div>
         {/* Placed in the same grid as the cards above, in the middle column,
             so the button is exactly one column wide at every width — and the
@@ -1702,17 +1409,9 @@ function Frame13() {
   );
 }
 
-export function DesktopFooter() {
-  return <SiteFooter />;
-}
-
-function Frame32() {
-  return <DesktopFooter />;
-}
-
 export default function Desktop() {
   return (
-    <div className="interfold-page-transition relative min-h-screen w-full overflow-x-clip bg-[#d9fce8]" data-name="Desktop">
+    <div className="interfold-page-transition if-home relative min-h-screen w-full overflow-x-clip bg-[#d9fce8]" data-name="Desktop">
       <div className="interfold-hero-transition relative h-[min(44.444vw,640px)] w-full overflow-hidden bg-[#121718]" data-name="image 66">
         <div className="absolute inset-y-0 left-1/2 w-full -translate-x-1/2 overflow-hidden bg-[#d9fce8] pointer-events-none">
           <HeroImage
@@ -1721,6 +1420,7 @@ export default function Desktop() {
             sources={homeHeroSources}
           />
         </div>
+        <HomeDrawing />
       </div>
       {/* The offset is whichever header is on screen. Below xl that is the
           60px mobile header, which is sticky and in flow; from xl it is the
@@ -1735,9 +1435,8 @@ export default function Desktop() {
       <Frame />
       <Frame15 />
       <Frame19 />
-      <Frame11 />
-      <Frame20 />
-      <Frame32 />
+      <HelpNetwork />
+      <GoDeeper />
     </div>
   );
 }

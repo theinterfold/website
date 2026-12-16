@@ -108,6 +108,7 @@ const JOIN_TOLERANCE = 3;
 const SPINE_X = 480;
 
 type Segment = {
+  bounds: DOMRect;
   el: SVGPathElement;
   end: DOMPoint;
   length: number;
@@ -132,7 +133,7 @@ function measure(el: SVGPathElement): Segment {
   // Vertical runs have no left end, so they start at the top instead.
   const reversed = to.x < from.x || (to.x === from.x && to.y < from.y);
 
-  return { el, end: reversed ? from : to, length, reversed, start: reversed ? to : from };
+  return { bounds: el.getBBox(), el, end: reversed ? from : to, length, reversed, start: reversed ? to : from };
 }
 
 function distance(a: { x: number; y: number }, b: { x: number; y: number }) {
@@ -170,6 +171,32 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
   const [run, setRun] = useState(0);
 
   const isHeld = !shouldReduceMotion && !hasDrawn;
+  const nearby = useInView(ref, { margin: "96px 0px" });
+  const [lighting, setLighting] = useState(false);
+
+  // The paths remain available while scrolling. Build the animated masks and
+  // gradients only when the reader stops here, and release them off screen.
+  useEffect(() => {
+    if (!nearby || !isInView || shouldReduceMotion) {
+      setLighting(false);
+      return;
+    }
+    let timer: number;
+    function settled() {
+      window.removeEventListener("scroll", schedule);
+      setLighting(true);
+    }
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settled, 160);
+    }
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [nearby, isInView, shouldReduceMotion]);
 
   useEffect(() => {
     revealRoot = ref.current;
@@ -189,6 +216,13 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
       return undefined;
     }
 
+    // Fast scrolling has already exposed the surrounding text. Show the
+    // finished diagram immediately, retaining its normal glow and hover.
+    if (run === 0 && root.closest("[data-read-now]")) {
+      setHasDrawn(true);
+      return;
+    }
+
     const { easing: ROUTE_EASING, penSpeed: PEN_SPEED, routeOrder, routeStagger: ROUTE_STAGGER } = timing;
 
     const svg = root.querySelector<SVGSVGElement>('[data-name="Layer_1"] > svg');
@@ -200,9 +234,9 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
 
     // A vertical run is the spine; anything that stays left of it is an input,
     // and every input is the first leg of one route.
-    const spine = strokes.filter((segment) => segment.el.getBBox().width < 2);
-    const drawable = strokes.filter((segment) => segment.el.getBBox().width >= 2);
-    const isInput = (segment: Segment) => segment.el.getBBox().x + segment.el.getBBox().width <= SPINE_X;
+    const spine = strokes.filter(({ bounds }) => bounds.width < 2);
+    const drawable = strokes.filter(({ bounds }) => bounds.width >= 2);
+    const isInput = ({ bounds }: Segment) => bounds.x + bounds.width <= SPINE_X;
     const pool = new Set(drawable.filter((segment) => !isInput(segment)));
 
     const natural: Route[] = drawable
@@ -244,25 +278,45 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
       cursor += route.duration * ROUTE_STAGGER;
     }
 
-    // Short spurs that branch off the middle of a run rather than off its end.
-    // They belong to whichever route passes closest to where they begin.
+    // Sample each four-unit step only once. Appending a spur preserves the
+    // original route's points, so only its newly added tail needs measuring.
+    const spacing = 4;
+    const extendSamples = (route: Route, points: DOMPoint[]) => {
+      for (let travelled = points.length * spacing; travelled <= route.length; travelled += spacing) {
+        points.push(pointAt(route, travelled));
+      }
+    };
+    const samples = routes.map((route) => {
+      const points: DOMPoint[] = [];
+      extendSamples(route, points);
+      return { route, points };
+    });
+
+    // Short spurs branch off the run passing closest to their start.
     for (const spur of pool) {
-      let best = routes[0];
+      let best = samples[0];
       let bestDistance = Infinity;
-      for (const route of routes) {
-        for (let travelled = 0; travelled <= route.length; travelled += 4) {
-          const gap = distance(pointAt(route, travelled), spur.start);
+      for (const sample of samples) {
+        for (const point of sample.points) {
+          const gap = distance(point, spur.start);
           if (gap < bestDistance) {
             bestDistance = gap;
-            best = route;
+            best = sample;
           }
         }
       }
-      best.segments.push(spur);
-      best.length += spur.length;
-      best.duration = best.length / PEN_SPEED;
+      best.route.segments.push(spur);
+      best.route.length += spur.length;
+      best.route.duration = best.route.length / PEN_SPEED;
+      extendSamples(best.route, best.points);
     }
 
+    // Finish SVG geometry reads before stroke/animation writes invalidate it.
+    const nodes = Array.from(svg.querySelectorAll<SVGPathElement>("path:not([stroke])"), (node) => {
+      const box = node.getBBox();
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      return { node, centre };
+    });
     const animations: Animation[] = [];
 
     const drawSegments = (route: Route) => {
@@ -322,18 +376,7 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
 
     // Nodes come in on the beat the pen reaches them, keyed to their route's own
     // timeline so they inherit the same easing the run does.
-    // Every node uses the same four-unit samples. Read the SVG geometry
-    // once per reveal, after the spurs have been assigned to their routes.
-    const samples = routes.map((route) => {
-      const points: DOMPoint[] = [];
-      for (let travelled = 0; travelled <= route.length; travelled += 4) {
-        points.push(pointAt(route, travelled));
-      }
-      return { route, points };
-    });
-    for (const node of Array.from(svg.querySelectorAll<SVGPathElement>("path:not([stroke])"))) {
-      const box = node.getBBox();
-      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    for (const { node, centre } of nodes) {
       let best: { at: number; route: Route } | null = null;
       let bestDistance = Infinity;
       for (const { route, points } of samples) {
@@ -341,7 +384,7 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
           const gap = distance(point, centre);
           if (gap < bestDistance) {
             bestDistance = gap;
-            best = { at: (index * 4) / route.length, route };
+            best = { at: (index * spacing) / route.length, route };
           }
         }
       }
@@ -402,8 +445,9 @@ export function ExecutionFlowReveal({ children, className = "" }: { children: Re
     <div
       className={["relative", isHeld ? "interfold-execution-flow-draw" : "", className].filter(Boolean).join(" ")}
       ref={ref}
+      data-flow-idle={lighting ? undefined : ""}
     >
-      <ExecutionFlowPaint.Provider value={isInView && !shouldReduceMotion}>
+      <ExecutionFlowPaint.Provider value={lighting && !shouldReduceMotion}>
         {children}
       </ExecutionFlowPaint.Provider>
       {SHOW_EXECUTION_FLOW_TUNER ? <ExecutionFlowTuner /> : null}

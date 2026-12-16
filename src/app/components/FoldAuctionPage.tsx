@@ -1,6 +1,5 @@
 import { useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { DesktopFooter } from "../../imports/Desktop/Desktop";
 import { HeroImage, auctionHeroSources } from "./HeroImage";
 import { HoverArrowLink, UnderlinedArrowLink } from "./HoverArrowLink";
 import { InterfoldSymbol } from "./InterfoldSymbol";
@@ -1144,7 +1143,6 @@ export function FoldAuctionPage() {
         </section>
       </main>
 
-      <DesktopFooter />
 
     </div>
   );

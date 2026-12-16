@@ -30,6 +30,7 @@ export function Header({
       {showDesktop && (
         <div className={`${desktopPositionClassName} z-50 hidden w-full xl:block`}>
         <SiteHeaderChrome
+          animateSymbol={false}
           variant="desktop"
           className={`${backgroundClassName} transition-colors duration-[720ms]`}
           brandLinkProps={brandMenu.trigger("wordmark")}

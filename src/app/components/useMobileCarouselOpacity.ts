@@ -18,14 +18,18 @@ export function useMobileCarouselOpacity() {
 
     let animationFrame = 0;
     let trackingUntil = 0;
+    let nearby = !window.IntersectionObserver;
 
     const updateSlideOpacity = () => {
       const listRect = list.getBoundingClientRect();
       const listCenter = listRect.left + listRect.width / 2;
 
-      carousel.querySelectorAll<HTMLElement>(".slick-slide").forEach((slide) => {
-        const slideRect = slide.getBoundingClientRect();
-
+      // Read the whole row before writing styles, including Slick's cloned slides.
+      const slides = Array.from(carousel.querySelectorAll<HTMLElement>(".slick-slide"), (slide) => ({
+        slide,
+        slideRect: slide.getBoundingClientRect(),
+      }));
+      slides.forEach(({ slide, slideRect }) => {
         if (!slideRect.width) {
           return;
         }
@@ -37,65 +41,70 @@ export function useMobileCarouselOpacity() {
           (centerDistance - FULL_OPACITY_CENTER_RADIUS) / (1 - FULL_OPACITY_CENTER_RADIUS),
         );
         const opacity = 1 - fadeProgress * (1 - DIMMED_SLIDE_OPACITY);
+        const value = String(Math.round(opacity * 1000) / 1000);
 
-        // Position already changes continuously during swipe; a second CSS
-        // tween makes the card reaching center visibly lag behind.
-        slide.style.transition = "none";
-        slide.style.opacity = opacity.toFixed(3);
+        // Follow the track directly so a second tween cannot lag behind it.
+        if (slide.style.transition !== "none") slide.style.transition = "none";
+        if (slide.style.opacity !== value) slide.style.opacity = value;
       });
     };
 
-    const trackWhileMoving = (time: number) => {
-      updateSlideOpacity();
-
-      if (time < trackingUntil) {
-        animationFrame = window.requestAnimationFrame(trackWhileMoving);
-        return;
-      }
-
+    const measure = (time: number) => {
       animationFrame = 0;
+      if (!nearby) return;
+      updateSlideOpacity();
+      if (time < trackingUntil) animationFrame = window.requestAnimationFrame(measure);
     };
 
-    const followTrackMotion = () => {
-      trackingUntil = window.performance.now() + TRACKING_WINDOW_MS;
-
-      if (!animationFrame) {
-        animationFrame = window.requestAnimationFrame(trackWhileMoving);
-      }
+    const queueMeasure = () => {
+      if (nearby && !animationFrame) animationFrame = window.requestAnimationFrame(measure);
     };
 
-    const trackObserver = new MutationObserver(followTrackMotion);
-    const resizeObserver = new ResizeObserver(followTrackMotion);
+    const stopTracking = () => {
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      trackingUntil = 0;
+    };
 
+    // Slick writes inline transforms during dragging. Only a CSS transition
+    // moves the track between those mutations and needs continuous sampling.
+    const followTrackMotion = (event: TransitionEvent) => {
+      if (!nearby || event.target !== track) return;
+      trackingUntil = event.type === "transitionrun" ? window.performance.now() + TRACKING_WINDOW_MS : 0;
+      queueMeasure();
+    };
+
+    const proximity = window.IntersectionObserver
+      ? new IntersectionObserver(([entry]) => {
+          nearby = entry.isIntersecting;
+          if (nearby) queueMeasure();
+          else stopTracking();
+        }, { rootMargin: "320px 0px" })
+      : null;
+    const trackObserver = new MutationObserver(queueMeasure);
+    const resizeObserver = new ResizeObserver(queueMeasure);
+
+    proximity?.observe(list);
     trackObserver.observe(track, {
       attributeFilter: ["class", "style"],
       attributes: true,
     });
     resizeObserver.observe(list);
     resizeObserver.observe(track);
-
-    list.addEventListener("pointerdown", followTrackMotion);
-    list.addEventListener("pointermove", followTrackMotion);
-    list.addEventListener("touchstart", followTrackMotion, { passive: true });
-    list.addEventListener("touchmove", followTrackMotion, { passive: true });
     track.addEventListener("transitionrun", followTrackMotion);
     track.addEventListener("transitionend", followTrackMotion);
-
-    followTrackMotion();
+    track.addEventListener("transitioncancel", followTrackMotion);
+    queueMeasure();
 
     return () => {
-      if (animationFrame) {
-        window.cancelAnimationFrame(animationFrame);
-      }
-
+      nearby = false;
+      stopTracking();
+      proximity?.disconnect();
       trackObserver.disconnect();
       resizeObserver.disconnect();
-      list.removeEventListener("pointerdown", followTrackMotion);
-      list.removeEventListener("pointermove", followTrackMotion);
-      list.removeEventListener("touchstart", followTrackMotion);
-      list.removeEventListener("touchmove", followTrackMotion);
       track.removeEventListener("transitionrun", followTrackMotion);
       track.removeEventListener("transitionend", followTrackMotion);
+      track.removeEventListener("transitioncancel", followTrackMotion);
       carousel.querySelectorAll<HTMLElement>(".slick-slide").forEach((slide) => {
         slide.style.removeProperty("opacity");
         slide.style.removeProperty("transition");

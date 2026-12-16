@@ -1,39 +1,39 @@
 
   import { createRoot, hydrateRoot } from "react-dom/client";
+  import { homeIsMobile } from "./app/components/ResponsiveLayout";
+  import { preparePage } from "./app/components/secondaryPages";
   import App from "./app/App.tsx";
   import { auctionHeroSources, homeHeroSources, participateHeroSources, preloadHeroImage } from "./app/components/HeroImage.tsx";
   import "./styles/index.css";
+  import "./styles/pointillism.css";
 
   const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
   const hero = path === "" ? homeHeroSources : path === "participate" ? participateHeroSources : path === "fold-auction" ? auctionHeroSources : null;
-  if (hero) preloadHeroImage(hero);
+  if (hero && path !== "" && !(path === "participate" && (window as any).interfoldEntry?.current.seconds)) preloadHeroImage(hero);
 
   const root = document.getElementById("root")!;
-  if (root.hasAttribute("data-prerendered")) {
-    const hydrate = () => hydrateRoot(root, <App initialPath={root.dataset.route} />);
-    // On a cold mobile home load, hydration can occupy the main thread just
-    // as the hero arrives. Give the image a short head start, bounded even
-    // if the transfer stalls. An interaction ends the wait immediately.
-    const image = path === "" && window.matchMedia("(max-width: 767px)").matches
-      ? root.querySelector<HTMLImageElement>(".interfold-home-hero-image")
-      : null;
-    if (image && !image.complete && image.decode) {
-      const controller = new AbortController();
-      const start = () => {
-        if (controller.signal.aborted) return;
-        controller.abort();
-        clearTimeout(timeout);
-        hydrate();
-      };
-      const timeout = window.setTimeout(start, 200);
-      for (const event of ["pointerdown", "keydown", "scroll"]) {
-        window.addEventListener(event, start, { signal: controller.signal, passive: true });
-      }
-      image.decode().then(() => requestAnimationFrame(() => requestAnimationFrame(start)), start);
-    } else {
-      hydrate();
+
+  function mount() {
+    if (!root.hasAttribute("data-prerendered")) {
+      createRoot(root).render(<App />);
+      return;
     }
-  } else {
-    createRoot(root).render(<App />);
+    if (root.dataset.route === "") {
+      const mobile = homeIsMobile();
+      if (mobile) root.querySelector(":scope > [data-home-header]")?.remove();
+      const hidden = mobile ? "desktop" : "mobile";
+      root.querySelector(':scope > [data-home-layout="' + hidden + '"]')?.replaceChildren();
+    }
+    hydrateRoot(root, <App initialPath={root.dataset.route} />);
   }
-  
+
+  const showStatic = () => (window as any).interfoldEntry?.showStatic();
+  if (root.hasAttribute("data-prerendered") &&
+      (!window.ResizeObserver || !window.IntersectionObserver || !window.AbortController ||
+       !window.matchMedia("all").addEventListener)) {
+    showStatic();
+  } else {
+    const pending = preparePage(root.dataset.route ?? path);
+    if (pending) pending.then(mount, showStatic);
+    else mount();
+  }

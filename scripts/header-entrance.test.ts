@@ -1,6 +1,19 @@
 import { expect, test } from "bun:test";
 import { createContext, runInContext } from "node:vm";
-import { HEADER_ENTRANCE_BOOTSTRAP } from "../packages/site-header/lib/index.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { HEADER_ENTRANCE_BOOTSTRAP, SiteHeaderChrome } from "../packages/site-header/lib/index.js";
+
+test("the website can opt out of the folding symbol without changing other apps", () => {
+  for (const variant of ["desktop", "mobile"] as const) {
+    const html = renderToStaticMarkup(createElement(SiteHeaderChrome, { variant, animateSymbol: false }));
+    expect(html).toContain("interfold-symbol-rest");
+    expect(html).not.toContain("data-symbol-animated");
+    expect(html).not.toContain("interfold-symbol-motion");
+    expect(html).toContain('href="/"');
+  }
+  expect(renderToStaticMarkup(createElement(SiteHeaderChrome))).toContain("data-symbol-animated");
+});
 
 function environment(storage = new Map<string, string>(), reduced = false, blocked = false) {
   let now = 0, serial = 0;

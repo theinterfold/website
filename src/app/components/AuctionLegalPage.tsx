@@ -1,5 +1,4 @@
 import { type ReactNode } from "react";
-import { DesktopFooter } from "../../imports/Desktop/Desktop";
 import { UnderlinedArrowLink } from "./HoverArrowLink";
 import { ScrollFadeIn } from "./ScrollFadeIn";
 import { SectionLabel } from "./SectionLabel";
@@ -584,7 +583,6 @@ export function AuctionLegalPage() {
         </section>
       </main>
 
-      <DesktopFooter />
 
     </div>
   );

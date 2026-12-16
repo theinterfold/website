@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { requestReveal } from "./revealSequencer";
+import { observeReveal } from "./revealSequencer";
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -22,32 +21,11 @@ export function LineRevealAuto({
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<string[] | null>(null);
-  const isInView = useInView(wrapperRef, { once: true, amount: 0.5 });
-  const shouldReduceMotion = useReducedMotion();
   const words = text.split(" ");
-  // Base delay handed back by the sequencer; each line staggers on top of it.
-  const [revealDelay, setRevealDelay] = useState<number | null>(null);
-
-  // Wait for a slot in the page-wide running order rather than starting the
-  // moment this block scrolls into view. Reserves enough time for every line,
-  // so whatever follows does not start until this block has finished.
+  const count = lines?.length ?? 0;
   useEffect(() => {
-    if (!isInView || !lines || shouldReduceMotion || revealDelay !== null) {
-      return;
-    }
-    const node = wrapperRef.current;
-    if (!node) {
-      return;
-    }
-
-    requestReveal({
-      node,
-      y: node.getBoundingClientRect().top + window.scrollY,
-      delayMs: delay * 1000,
-      spanMs: Math.max(lines.length - 1, 0) * stagger * 1000,
-      start: setRevealDelay,
-    });
-  }, [delay, isInView, lines, revealDelay, shouldReduceMotion, stagger]);
+    if (count) return observeReveal(wrapperRef.current, delay, (count - 1) * stagger);
+  }, [count, delay, stagger]);
 
   useBrowserLayoutEffect(() => {
     const node = measureRef.current;
@@ -91,9 +69,16 @@ export function LineRevealAuto({
 
     compute();
 
-    const target = node.parentElement ?? node;
-    const observer = new ResizeObserver(compute);
-    observer.observe(target);
+    // Observe the measuring layer. A new line count changes its parent's
+    // height and must not trigger another state update during layout.
+    let frame = 0;
+    let width = node.getBoundingClientRect().width;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; compute(); });
+    });
+    observer.observe(node);
 
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
@@ -106,12 +91,13 @@ export function LineRevealAuto({
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(frame);
       observer.disconnect();
     };
   }, [text]);
 
   return (
-    <span className={`relative block ${className}`} ref={wrapperRef}>
+    <span className={`relative block ${className}`} ref={wrapperRef} data-if-lines="">
       {/* Measurement layer: laid out at the real width to detect line breaks. */}
       <span
         aria-hidden="true"
@@ -137,16 +123,15 @@ export function LineRevealAuto({
       {lines && (
         <span aria-label={text} className="block">
           {lines.map((line, index) => (
-            <motion.span
-              animate={shouldReduceMotion || revealDelay !== null ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            <span
               aria-hidden="true"
+              data-content-reveal=""
               className="block"
-              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
               key={index}
-              transition={{ duration: 0.6, delay: (revealDelay ?? 0) + index * stagger, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transitionDelay: (index * stagger) + "s" }}
             >
               {line}
-            </motion.span>
+            </span>
           ))}
         </span>
       )}

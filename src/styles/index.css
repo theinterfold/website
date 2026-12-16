@@ -3,6 +3,24 @@
 @import './theme.css';
 @import '../../packages/site-header/lib/styles.css';
 
+#root:has(> .interfold-page-transition.bg-white:not(.min-h-screen)) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+#root > .interfold-page-transition.bg-white:not(.min-h-screen) { flex: 1; }
+
+/* Use the same font face for the page and the shared footer. */
+.site-footer, .footer-a {
+  --site-chrome-mono: "Office_Code_Pro", "Courier New", monospace;
+}
+
+/* The logo moves only with the header, with no separate reveal. */
+.site-header-chrome .site-header-symbol-slot,
+.site-header-chrome .site-header-brand-slot {
+  animation: none;
+}
+
 html,
 body,
 #root {

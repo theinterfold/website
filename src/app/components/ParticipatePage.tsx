@@ -1,8 +1,7 @@
 import { ActorGlyph, type ActorGlyphName } from "./ActorGlyph";
 import Slider from "react-slick";
 import { NetworkProgressSection } from "./NetworkProgressSection";
-import { DesktopFooter } from "../../imports/Desktop/Desktop";
-import { HeroImage, participateHeroSources } from "./HeroImage";
+import { ParticipateDrawing } from "./ParticipateDrawing";
 import { HoverArrowLink } from "./HoverArrowLink";
 import { ScrollFadeIn } from "./ScrollFadeIn";
 import { SectionLabel } from "./SectionLabel";
@@ -269,28 +268,15 @@ export function ParticipatePage() {
   const participationCarouselRef = useMobileCarouselOpacity();
 
   return (
-    <div className="interfold-page-transition min-h-screen overflow-x-clip bg-[#d9fce8] text-[#3a5e3c]">
+    <div className="interfold-page-transition if-participate min-h-screen overflow-x-clip bg-[#d9fce8] text-[#3a5e3c]">
       <main>
         <div className="interfold-hero-transition relative h-64 w-full overflow-hidden bg-white md:h-[min(44.444vw,640px)]">
-          <HeroImage
-            className="h-full w-full object-cover object-top md:hidden"
-            fadeIn={false}
-            pictureClassName="block h-full w-full md:hidden"
-            sources={participateHeroSources}
-          />
-          <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full -translate-x-1/2 overflow-hidden bg-white md:block">
-            <HeroImage
-              className="absolute inset-0 h-full w-full object-cover object-top"
-              fadeIn={false}
-              sources={participateHeroSources}
-            />
-          </div>
+          <ParticipateDrawing />
         </div>
 
         <section className="bg-white px-4 py-[64px] text-center md:py-[112px]">
           <div className={`mx-auto flex max-w-md flex-col items-center ${TITLE_BLOCK_GAP} md:max-w-[760px]`}>
-            <ScrollFadeIn className="flex w-full justify-center">
-            </ScrollFadeIn>
+            <div aria-hidden="true" className="flex w-full justify-center" />
             <ScrollFadeIn className="w-full">
               <h1 className="font-['ABC_Gramercy:Regular',sans-serif] text-[40px] capitalize leading-[0.87] tracking-[-1.92px] md:text-[64px]">
                 Different Roles.
@@ -427,7 +413,6 @@ export function ParticipatePage() {
 
       </main>
 
-      <DesktopFooter />
     </div>
   );
 }
