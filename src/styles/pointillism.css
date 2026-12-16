@@ -8,14 +8,14 @@
 .if-moon-start{position:absolute;inset:0;background:#121718}
 .if-moon-start::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(min(1850px,max(100%,min(104.4vw,1502px))) * .2372);aspect-ratio:1;border-radius:50%;background:#d9fce8}
 @media(max-width:767px){.if-moon-start::before{width:calc(max(100%,601px) * .2372)}}
-.flow-stage[data-arriving] .orb-motion[data-playing="true"]:not(:focus-visible) .orb-switch{transform:translateY(4px) scale(0)}
-.flow-stage[data-arriving] .orb-motion[data-playing="true"]:not(:focus-visible){pointer-events:none}
 .flow-stage,.flow-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .flow-stage canvas{display:block}
 .flow-stage .orb-motion{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.flow-stage{display:none}}
 
 .orb-motion {
+  --pause-rest:translateY(4px) scale(.95);
+  --pause-ease:cubic-bezier(.22,.7,.2,1);
   position:absolute;
   right:10px;
   bottom:10px;
@@ -32,6 +32,13 @@
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
+/* Network Alpha's .15s, zero-bounce spring sampled every 15ms.
+   Only the inner disc moves. Its 48px button stays in place. */
+@supports (transition-timing-function:linear(0,1)) {
+  .orb-motion {
+    --pause-ease:linear(0,.097,.282,.466,.619,.736,.821,.881,.921,.949,.967,.979,.986,.991,.995,.997,1);
+  }
+}
 .orb-switch {
   position:relative;
   display:block;
@@ -44,13 +51,24 @@
   /* Show/hide and hover can reverse independently without moving the target. */
   pointer-events:none;
   transform:translateY(0) scale(1);
+  opacity:1;
   scale:1;
   transition:
-    transform 420ms cubic-bezier(.38,0,.20,1),
+    transform 240ms var(--pause-ease),
+    opacity 240ms var(--pause-ease),
     scale 290ms cubic-bezier(.30,0,.16,1),
     background-color 280ms cubic-bezier(.30,0,.16,1);
 }
-@starting-style { .orb-switch { transform:translateY(5px) scale(0) } }
+@starting-style {
+  .orb-switch { transform:var(--pause-rest); opacity:0 }
+}
+:is(html[data-if-opening],.flow-stage[data-arriving]) .orb-motion[data-playing="true"]:not(:focus-visible) {
+  pointer-events:none;
+}
+:is(html[data-if-opening],.flow-stage[data-arriving]) .orb-motion[data-playing="true"]:not(:focus-visible) .orb-switch {
+  transform:var(--pause-rest);
+  opacity:0;
+}
 .orb-switch::before,.orb-switch::after {
   content:"";
   position:absolute;
@@ -71,12 +89,12 @@
 @keyframes orb-loading {to {transform:rotate(360deg)}}
 @media (hover:hover) and (pointer:fine) {
   .interfold-hero-transition:not(:hover) .orb-motion[data-playing="true"]:not(:focus-visible) .orb-switch {
-    transform:translateY(5px) scale(0);
-    transition-timing-function:cubic-bezier(.46,0,.32,1),ease,ease;
+    transform:var(--pause-rest);
+    opacity:0;
   }
   .orb-motion:hover .orb-switch {scale:1.07;background:#82f5ad}
 }
-.orb-motion:active .orb-switch {scale:.92;transition-duration:420ms,115ms,280ms}
+.orb-motion:active .orb-switch {scale:.92;transition-duration:240ms,240ms,115ms,280ms}
 .orb-motion:focus-visible {outline:none}
 .orb-motion:focus-visible .orb-switch {outline:2px solid #d9fce8;outline-offset:3px;box-shadow:0 0 0 7px #121718}
 @media(max-width:767px){.orb-motion{right:4px;bottom:4px}.orb-switch{scale:.94}}
@@ -136,12 +154,6 @@ html[data-if-reading] .interfold-hero-transition img:not([data-orb-poster]),
     }
   }
   .orb-layer[data-ready="true"] {transition: visibility 0s 52ms}
-  html[data-if-opening] .orb-motion[data-playing="true"]:not(:focus-visible) .orb-switch {
-    transform: translateY(5px) scale(0);
-  }
-  html[data-if-opening] .orb-motion[data-playing="true"]:not(:focus-visible) {
-    pointer-events: none;
-  }
 }
 
 html.interfold-transition-content-exit .interfold-page-transition>:not(main):not(.interfold-hero-transition),html.interfold-transition-content-exit .interfold-page-transition>main>:not(.interfold-hero-transition){transition-duration:.16s}
@@ -251,8 +263,10 @@ html.interfold-route-hero-active .orb-layer[data-ready="true"] {transition:none}
 .if-indicator{font:400 1em/1 ABC_Gramercy,Georgia,serif;display:inline-block;margin-left:.36em}
 .if-network-cta{text-align:center;margin-top:clamp(40px,4.5vw,62px)}
 .if-all{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 26px;background:#d9fce8;color:#264b31;border-radius:6px;min-height:52px;font:inherit;font-size:17px;line-height:1.2}
-.if-title{position:relative;display:inline-block}
-.if-title .if-indicator{font-size:.64em;vertical-align:.17em}
+/* Use the navigation roll. In Gramercy the ink of ↗ is .532em tall
+   and ends .08em above its baseline. Fit it to the lowercase x. */
+.if-title{display:inline-flex;align-items:baseline;gap:.17em}
+.if-title .site-nav-arrow{font-size:1.88ex;top:.08em;width:.6em;letter-spacing:normal}
 .if-frame a{text-decoration:none}
 .if-frame a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .if-frame .if-all:focus-visible{outline-color:#82f5ad}
@@ -278,7 +292,7 @@ html.interfold-route-hero-active .orb-layer[data-ready="true"] {transition:none}
  .if-all{transition:background-color .32s var(--ease)}
  .if-unit>.if-step{transition:background-color .14s ease-out}
  .if-indicator{transition:transform .47s var(--ease)}
- :is(.if-role,.if-edition):is(:hover,:focus-visible) .if-indicator{transform:translate(2px,-2px)}
+ .if-role:is(:hover,:focus-visible) .if-indicator{transform:translate(2px,-2px)}
  .if-papers>img{transition:transform .46s var(--ease)}
  .if-papers>img:first-child{transition-delay:0ms}
  .if-papers>img:last-child{transition-delay:38ms}

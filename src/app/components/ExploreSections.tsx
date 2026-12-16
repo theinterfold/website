@@ -1,3 +1,4 @@
+import { ExternalArrowSlide } from "../../../packages/site-header/lib/motion";
 import { LineRevealAuto } from "./LineRevealAuto";
 import { ScrollFadeIn } from "./ScrollFadeIn";
 import { participationPaths } from "./participationPaths";
@@ -97,14 +98,19 @@ export function GoDeeper() {
           {resources.map(({ title, href, description, icon }, index) => (
             <ScrollFadeIn key={href} className="if-item" delay={0.08 + index * 0.06}>
               <div className="if-link">
-                <a className="if-edition" href={href} {...externalLink}>
+                <a className="if-edition group" href={href} {...externalLink}>
                   <span className="if-papers" aria-hidden="true">
                     {[0, 1, 2].map((sheet) => (
                       <img key={sheet} alt="" width={63} height={84} loading="lazy" decoding="async" draggable={false} src={icon} />
                     ))}
                   </span>
                   <div className="if-copy">
-                    <h3><span className="if-title">{title}<Arrow /></span></h3>
+                    <h3>
+                      <span className="if-title">
+                        <span>{title}</span>
+                        <ExternalArrowSlide className="site-nav-arrow" rowClassName="site-nav-arrow-row" />
+                      </span>
+                    </h3>
                     <p>{description}</p>
                   </div>
                 </a>
