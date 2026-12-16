@@ -450,12 +450,14 @@ function takeDrawing(plan){
       </style>
     </noscript>
     <aside id="interfold-announcement" aria-label="Announcement">
-      <span class="if-session">Session</span> is joining the Interfold ecosystem. <a href="https://blog.theinterfold.com/interfold-expands-with-session">Learn more.</a>
-      <button type="button" aria-label="Dismiss announcement" hidden>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.5" />
-        </svg>
-      </button>
+      <div>
+        <span class="if-session">Session</span> is joining the Interfold ecosystem. <a href="https://blog.theinterfold.com/interfold-expands-with-session">Learn more.</a>
+        <button type="button" aria-label="Dismiss announcement" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
     </aside>
     <script>
       // Outside the hydrated root so a previous dismissal applies before first paint.
@@ -475,8 +477,7 @@ function takeDrawing(plan){
           home?.focus({ preventScroll: true });
         });
 
-        // Keep the bar's place in the prerendered layout. Reveal it once,
-        // after the initial header and artwork, never on client-side navigation.
+        // Open once after the initial header and artwork, never on client-side navigation.
         const entry = window.interfoldEntry;
         if (notice.hidden || document.hidden || location.hash || entry?.restore > 8 ||
             performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
