@@ -57,13 +57,6 @@ function tick() {
     incoming = [];
   }
 
-  // Fast scrolling can bring an entire section onscreen between ticks.
-  queue = queue.filter(({ node, start }) => {
-    if (!node.isConnected) return false;
-    if (!node.closest('[data-read-now]')) return true;
-    start(0);
-    return false;
-  });
   const now = performance.now();
   const viewportTop = window.scrollY;
 

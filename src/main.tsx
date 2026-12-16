@@ -3,11 +3,10 @@
   import App from "./app/App.tsx";
   import { auctionHeroSources, homeHeroSources, participateHeroSources, preloadHeroImage } from "./app/components/HeroImage.tsx";
   import "./styles/index.css";
-  import "./styles/pointillism.css";
 
   const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
   const hero = path === "" ? homeHeroSources : path === "participate" ? participateHeroSources : path === "fold-auction" ? auctionHeroSources : null;
-  if (hero && !(path === "participate" && (window as any).interfoldEntry?.current.seconds)) preloadHeroImage(hero);
+  if (hero) preloadHeroImage(hero);
 
   const root = document.getElementById("root")!;
   if (root.hasAttribute("data-prerendered")) {
