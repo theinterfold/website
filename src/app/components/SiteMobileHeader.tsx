@@ -69,8 +69,7 @@ export function SiteMobileHeader({
           brandLinkProps={brandMenu.trigger("wordmark")}
           symbolLinkProps={brandMenu.trigger("symbol")}
         />
-      </div>
-      <SiteHeaderMenuButton variant="mobile" className={className} open={isMenuOpen} onOpenChange={setIsMenuOpen} />
+        <SiteHeaderMenuButton variant="mobile" className={isMenuOpen ? "" : "site-menu-docked"} open={isMenuOpen} onOpenChange={setIsMenuOpen} />
 
       {isMenuOpen && (
         <div
@@ -187,6 +186,7 @@ export function SiteMobileHeader({
         </div>
       )}
 
+      </div>
       {brandMenu.element}
     </>
   );
