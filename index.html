@@ -22,19 +22,14 @@
     ></script>
 
     <style>
-      html,
-      body {
-        height: 100%;
+      html, body {
         margin: 0;
       }
 
-      /* min-height, not height: at height:100% the root box is exactly one
-         viewport tall however long the page is, and a position:sticky child
-         is confined to its own box — so the sticky mobile header stopped
-         sticking one screen down and left the network strip pinned to
-         nothing. */
-      #root {
-        min-height: 100%;
+      /* Both boxes must grow with the page for their sticky children to
+         keep following the viewport past the first screen. */
+      body, #root {
+        min-height: 100vh;
       }
     </style>
     <script>
@@ -468,48 +463,41 @@ function takeDrawing(plan){
         try {
           notice.hidden = localStorage.getItem(key) === "1";
         } catch { /* Storage is optional in private windows. */ }
+        if (notice.hidden) return;
+
+        // Keep both sticky headers aligned during the reveal, wrapping and resize.
+        const page = document.documentElement;
+        const size = window.ResizeObserver && new ResizeObserver(([box]) => {
+          page.style.setProperty("--if-notice-height", box.contentRect.height + "px");
+        });
+        if (size) {
+          notice.dataset.pinned = "";
+          size.observe(notice);
+        }
         close.hidden = false;
         close.addEventListener("click", () => {
           notice.hidden = true;
+          size?.disconnect();
+          page.style.removeProperty("--if-notice-height");
           try { localStorage.setItem(key, "1"); } catch { /* Dismiss for this page only. */ }
           const home = Array.from(document.querySelectorAll(".site-header-brand"))
             .find(link => link.getClientRects().length);
           home?.focus({ preventScroll: true });
         });
 
-        // Open once after the initial header and artwork, never on client-side navigation.
-        const entry = window.interfoldEntry;
-        if (notice.hidden || document.hidden || location.hash || entry?.restore > 8 ||
+        // Let the menu start first, but don't wait for the hero or network.
+        if (document.hidden || location.hash || window.interfoldEntry?.restore > 8 ||
             performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
             !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
-        const page = document.documentElement;
         notice.dataset.arrival = "waiting";
         const reveal = () => {
-          clearTimeout(deadline);
-          window.removeEventListener("if-finish-wave", reveal);
+          clearTimeout(timer);
+          window.removeEventListener("scroll", reveal);
           notice.dataset.arrival = "enter";
         };
-        // A paused or offscreen drawing must never strand the announcement.
-        const deadline = setTimeout(reveal, 3000);
-        const afterHeader = () => {
-          const opening = document.getAnimations?.().filter(a =>
-            /^(site-header-(arrive|reveal|menu-reveal)|if-uncover|if-first-line)$/.test(a.animationName)
-          ) || [];
-          const waits = opening.map(a => a.finished.catch(() => {}));
-          if (entry?.current.path === "participate" && entry.current.seconds) {
-            waits.push(new Promise(done => setTimeout(done, entry.current.seconds * 1000)));
-          }
-          Promise.all(waits).then(() => {
-            if (notice.dataset.arrival !== "waiting") return;
-            if (page.hasAttribute("data-if-opening")) {
-              window.addEventListener("if-finish-wave", reveal, { once: true });
-            } else {
-              reveal();
-            }
-          });
-        };
-        document.addEventListener("DOMContentLoaded", afterHeader, { once: true });
+        const timer = setTimeout(reveal, 400);
+        window.addEventListener("scroll", reveal, { once: true, passive: true });
       })();
     </script>
     <div id="root"></div>

@@ -11,6 +11,12 @@
   text-wrap: balance;
 }
 
+#interfold-announcement[data-pinned] {
+  position: sticky;
+  top: 0;
+  z-index: 49;
+}
+
 #interfold-announcement > div {
   position: relative;
   padding: 12px 48px;
@@ -56,7 +62,7 @@
     align-content: end;
     overflow: clip;
     grid-template-rows: minmax(0, 1fr);
-    animation: if-notice-in 520ms cubic-bezier(.32, 0, .16, 1) 100ms backwards;
+    animation: if-notice-in 420ms cubic-bezier(.32, 0, .16, 1) backwards;
   }
   #interfold-announcement[data-arrival="enter"]:focus-within { animation: none; }
   @keyframes if-notice-in {
@@ -65,8 +71,21 @@
   }
 }
 
-/* Follow the sticky mobile header until the notice scrolls away.
-   The open menu keeps the shared fixed close button over its full-screen panel. */
+/* Pin the menu and the network strip below the announcement at every width. */
+html { scroll-padding-top: var(--if-notice-height, 0px); }
+#root > .contents > :has(> .site-header-chrome) {
+  top: var(--if-notice-height, 0px);
+}
+.interfold-network-strip.sticky {
+  top: calc(var(--if-notice-height, 0px) + 60px);
+}
+@media (min-width: 1280px) {
+  .interfold-network-strip.sticky {
+    top: calc(var(--if-notice-height, 0px) + 63px);
+  }
+}
+
+/* The open menu keeps its fixed close button over the full-screen panel. */
 .site-header-menu-trigger.site-menu-docked { position: absolute; }
 
 #root:has(> .interfold-page-transition.bg-white:not(.min-h-screen)) {
