@@ -2,7 +2,7 @@ import { mountPageReading } from "./pageReading";
 import { useEffect, useRef, useState } from "react";
 import { releaseDrawing } from "./drawingHandoff";
 
-const WORKER = "/assets/lua-c42c215af1bb.js";
+const WORKER = "/assets/lua-ef7e4d25683e.js";
 
 type Playback = "poster" | "deferred" | "starting" | "playing" | "paused";
 type Connection = { saveData?: boolean };
@@ -112,7 +112,7 @@ export function HomeDrawing() {
             const { seconds, swipe } = entry.current;
             if (wave) window.dispatchEvent(new Event("if-wave-ready"));
             const pace = seconds === 0.88 ? 1.56 : seconds === 1.09 ? 1.23 : 1;
-            const lead = swipe ? 0.35 : 0;
+            const lead = swipe ? 0.35 : (entry.current.lead ?? 0);
             thread.postMessage({ type: "begin", wave, pace, lead });
             if (!running()) thread.postMessage({ type: "active", active: false });
             return;

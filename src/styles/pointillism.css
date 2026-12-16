@@ -153,7 +153,23 @@ html[data-if-reading] .interfold-hero-transition img:not([data-orb-poster]),
       width:calc(max(100%,601px) * .2372);
     }
   }
-  .orb-layer[data-ready="true"] {transition: visibility 0s 52ms}
+  /* A small sample of the actual 290ms wave, limited to its bottom
+     edge. Move it under the same swipe as the disk. Its live replacement
+     owns the next frame and the canvas always stays pointer-transparent. */
+  /* Worker readiness can precede presentation. Keep the disk and dots
+     behind the canvas until the first opaque bitmap covers both. */
+  html[data-if-opening] .orb-layer {background-color:transparent}
+  html[data-if-opening] .orb-layer canvas {position:relative}
+  html[data-if-opening] .orb-layer::before {
+    content:"";
+    visibility:visible;
+    position:absolute;
+    inset:auto 0 0;
+    aspect-ratio:1400/160;
+    background:var(--if-stroke,none) center/100% 100% no-repeat;
+    animation:if-stroke 470ms cubic-bezier(.27,0,.17,1) both;
+  }
+  @keyframes if-stroke { from { transform:translateY(6px) } }
 }
 
 html.interfold-transition-content-exit .interfold-page-transition>:not(main):not(.interfold-hero-transition),html.interfold-transition-content-exit .interfold-page-transition>main>:not(.interfold-hero-transition){transition-duration:.16s}
@@ -175,8 +191,34 @@ html.interfold-transition-content-enter .interfold-page-transition .interfold-ne
   animation:none;
 }
 @media (prefers-reduced-motion:no-preference) {
-  /* Open onto the same page colour as the header, in the swipe direction.
-     The drawing starts on its own clock, without fading the points. */
+  /* The first visible lines use the same lift and stagger as on scroll.
+     Keep the end state through hydration so the first line cannot replay. */
+  html[data-if-first-copy] .if-home h1 [data-content-reveal],
+  html[data-if-first-copy] .if-participate [data-if-rise]:has(>h1),
+  html[data-if-first-copy="both"] .if-home h1 + [data-if-rise],
+  html[data-if-first-copy="both"] .if-participate [data-if-rise]:has(>h1) + [data-if-rise] {
+    animation:if-first-line 600ms 90ms cubic-bezier(.22,1,.36,1) both;
+  }
+  html[data-if-first-copy] .if-home h1 [data-content-reveal]:nth-child(2) { animation-delay:180ms }
+  html[data-if-first-copy="both"] .if-home h1 + [data-if-rise],
+  html[data-if-first-copy="both"] .if-participate [data-if-rise]:has(>h1) + [data-if-rise] { animation-delay:250ms }
+  @keyframes if-first-line {
+    from { opacity:0; transform:translateY(16px) }
+    to { opacity:1; transform:none }
+  }
+  /* Keep the same menu order and easing, inside the opening swipe.
+     Scope this to first-view Home and Participate documents only. */
+  html[data-if-welcome] .site-header-chrome[data-entrance="playing"] {
+    animation-delay:0ms;
+    animation-duration:680ms;
+  }
+  html[data-if-welcome] .site-header-menu-trigger[data-entrance="playing"],
+  html[data-if-welcome] .site-header-chrome[data-entrance="playing"] .site-header-link {
+    animation-delay:95ms;
+  }
+  html[data-if-welcome] .site-header-chrome[data-entrance="playing"] .site-header-link:nth-child(2) { animation-delay:145ms }
+  html[data-if-welcome] .site-header-chrome[data-entrance="playing"] .site-header-link:nth-child(3) { animation-delay:195ms }
+  html[data-if-welcome] .site-header-chrome[data-entrance="playing"] .site-header-action { animation-delay:245ms }
   html[data-if-intro] { --if-open-time:760ms }
   html[data-if-intro="return"] { --if-open-time:540ms }
   html[data-if-intro] #root {

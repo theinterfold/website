@@ -110,7 +110,10 @@
   }
   function begin(next){
     stop();
-    if(current)delete page.dataset.ifReading;
+    if(current){
+      delete page.dataset.ifReading;
+      delete page.dataset.ifFirstCopy;
+    }
     endIntro();
     current=next;
     seen.add(next.path);
@@ -134,8 +137,17 @@
     motion.addEventListener("change",done,options);
   }
   const first=plan(initial,anchor||nav?.type==="back_forward"?"history":nav?.type==="reload"?"reload":"open",Math.max(restore,window.scrollY));
-let warming;
+let warming,firstField;
+function loadField(priority){
+ const url=fieldUrl(),abort=new AbortController();
+ const data=fetch(url,{priority,signal:abort.signal})
+   .then(response=>response.ok?response.arrayBuffer():null)
+   .catch(()=>null);
+ return {url,abort,data};
+}
 function discardMoon(){
+ firstField?.abort.abort();
+ firstField=null;
  if(!warming)return;
  const m=warming;
  warming=null;clearTimeout(m.timer);m.owner.moon=null;
@@ -170,11 +182,14 @@ function warmMoon(plan,priority,firstCanvas){
    startMoon(warming);
    return;
  }
+ const early=plan===first && firstField?.url===fieldUrl()?firstField:null;
+ if(early)firstField=null;
  discardMoon();
  try{
    const surface=firstCanvas||document.createElement("canvas");
-   const off=surface.transferControlToOffscreen(),abort=new AbortController();
-   const thread=new Worker("/assets/lua-c42c215af1bb.js",{type:"classic"});
+   const off=surface.transferControlToOffscreen();
+   const thread=new Worker("/assets/lua-ef7e4d25683e.js",{type:"classic"});
+   const {abort,data}=early||loadField(priority);
    const m=plan.moon=warming={owner:plan,thread,surface,abort};
    // Start the download immediately. On a direct phone visit let the first
    // paint and any initial flick finish before setting up the graphics context.
@@ -207,7 +222,7 @@ function warmMoon(plan,priority,firstCanvas){
          m.started=true;
          m.reply=null;
          window.dispatchEvent(new Event("if-wave-ready"));
-         thread.postMessage({type:"begin",wave:true,pace:plan.seconds===.88?1.56:1});
+         thread.postMessage({type:"begin",wave:true,pace:plan.seconds===.88?1.56:1,lead:plan.lead});
        }
      };
      const observer=new IntersectionObserver(([event])=>{
@@ -239,10 +254,8 @@ function warmMoon(plan,priority,firstCanvas){
      }else startMoon(m);
    };
    thread.onerror=thread.onmessageerror=()=>thread.onmessage({data:"fallback"});
-   fetch(fieldUrl(),{priority,signal:abort.signal}).then(response=>{
-     if(!response.ok)throw Error();
-     return response.arrayBuffer();
-   }).then(buffer=>{
+   data.then(buffer=>{
+     if(!buffer)throw Error();
      function initialise(){
        if(abort.signal.aborted)return;
        const remaining=quietAfter-performance.now();
@@ -259,7 +272,7 @@ function warmMoon(plan,priority,firstCanvas){
      }
      initialise();
    }).catch(()=>{if(!abort.signal.aborted)thread.onmessage({data:"fallback"})});
- }catch{discardMoon()}
+ }catch{early?.abort.abort();discardMoon()}
 }
 function takeDrawing(plan){
  const m=plan.moon;
@@ -270,12 +283,27 @@ function takeDrawing(plan){
 }
   window.interfoldEntry={attachedPage,showStatic,endIntro:()=>endIntro(),mayPreload,fieldUrl,moonSize,direct2D,warmMoon,takeDrawing,discardMoon,plan,begin,restore,get current(){return current}};
   if(restore>8)page.style.overflowAnchor="none";
+  // Both the pre-rendered canvas and its React handoff pick up the same
+  // opening stroke. The live clock never skips ahead on a slow transfer.
+  first.lead=initial==="participate" ? .075 : .29;
   begin(first);
   if(initial==="participate")page.classList.add("interfold-theme-participate");
   // Start with the pre-rendered document. Never wait for the renderer or
   // replay the entrance on a history restore, anchor or in-app navigation.
   if((initial===""||initial==="participate")&&!anchor&&nav?.type!=="back_forward"&&
       Math.max(restore,scrollY)<=8&&!motion.matches&&!document.hidden&&window.AbortController&&motion.addEventListener){
+    // Retain the timing on this document's shared header after the
+    // cover is gone. Changing delays mid-animation would hide the links.
+    page.dataset.ifWelcome="";
+    // If the introduction is already on screen, start it with the swipe
+    // even while React is downloading. Off-screen copy stays scroll-driven.
+    requestAnimationFrame(()=>{
+      if(current!==first||!page.dataset.ifIntro||scrollY>8)return;
+      const title=Array.from(document.querySelectorAll("h1")).find(el=>el.offsetWidth);
+      if(!title||title.getBoundingClientRect().top>=innerHeight)return;
+      const sub=(title.closest("[data-if-rise]")||title).nextElementSibling;
+      page.dataset.ifFirstCopy=sub&&sub.getBoundingClientRect().top<innerHeight?"both":"title";
+    });
     page.dataset.ifIntro=nav?.type==="reload"||first.mode==="return"?"return":"first";
     const events=new AbortController();
     endIntro=()=>{
@@ -291,6 +319,9 @@ function takeDrawing(plan){
     motion.addEventListener("change",endIntro,opts);
   }
   if(first.path===""&&first.seconds){
+    // Start the actual request once. A preload plus fetch can transfer the
+    // same field twice in WebKit. Skip even this on a hidden document.
+    if(!document.hidden)firstField=loadField("high");
     const prepare=()=>{
       if(current!==first||first.claimed||!capable()||page.dataset.ifOpening!=="waiting")return;
       if(document.hidden){
@@ -308,7 +339,7 @@ function takeDrawing(plan){
     const frame=requestAnimationFrame(prepare);
     window.addEventListener("if-finish-wave",()=>{
       cancelAnimationFrame(frame);
-      if(warming?.owner===first&&(warming.reply!=="ready"||motion.matches))discardMoon();
+      if(firstField||(warming?.owner===first&&(warming.reply!=="ready"||motion.matches)))discardMoon();
     },{once:true});
   }
   function discardBands(){
@@ -354,7 +385,7 @@ function takeDrawing(plan){
         else discardBands();
       };
       worker.onerror=worker.onmessageerror=discardBands;
-      worker.postMessage({canvas:off,span:first.seconds,direct2D},[off]);
+      worker.postMessage({canvas:off,span:first.seconds,lead:first.lead,direct2D},[off]);
       worker.postMessage({size});
       sync();
     }catch{discardBands()}

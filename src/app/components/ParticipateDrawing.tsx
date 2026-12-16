@@ -203,7 +203,7 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
         thread.onmessageerror = onError;
         const lead = entry?.swipe && span
           ? Math.min(0.26, 0.06 + Math.max(0, performance.now() - entry.start) / (1000 * span))
-          : 0;
+          : (entry?.lead ?? 0);
         if (offscreen) thread.postMessage({
           canvas: offscreen, span, lead, direct2D: (window as any).interfoldEntry?.direct2D,
         }, [offscreen]);

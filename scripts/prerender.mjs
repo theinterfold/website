@@ -37,6 +37,16 @@ try {
     }
     const marker = '<div id="root"></div>';
     if (!html.includes(marker)) throw new Error(`Missing root in ${filename}`);
+    // Only Home needs the two tiny dot strips. Inline them so even the
+    // first exposed row has ink before any worker or asset arrives.
+    if (route.path === '/') {
+      const strip = async width => {
+        const svg = await readFile(resolve('src/styles/dots-' + width + '.svg'), 'utf8');
+        return 'url("data:image/svg+xml,' + svg.trim().replaceAll('"', "'").replaceAll('#', '%23').replaceAll('<', '%3C').replaceAll('>', '%3E') + '")';
+      };
+      const styles = ':root{--if-stroke:' + await strip(1502) + '}@media(max-width:600px){:root{--if-stroke:' + await strip(601) + '}}';
+      html = html.replace('</head>', '<style>' + styles + '</style></head>');
+    }
     const markup = await render(route.path);
     if (!markup.includes('<h1')) throw new Error(`Missing page content in ${filename}`);
     const path = route.path.replace(/^\/+|\/+$/g, '');

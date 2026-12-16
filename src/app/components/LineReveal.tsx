@@ -20,6 +20,9 @@ export function LineReveal({
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
   const shouldReduceMotion = useReducedMotion();
+  // On first paint CSS is already moving these lines. Once they enter the
+  // viewport, adopt their end state without starting a second animation.
+  const opening = isInView && document.documentElement.hasAttribute("data-if-first-copy");
 
   return (
     <span className={`block ${className}`} ref={ref}>
@@ -30,7 +33,7 @@ export function LineReveal({
           className={`block ${lineClassName}`}
           initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           key={index}
-          transition={{ duration: 0.6, delay: delay + index * stagger, ease: [0.22, 1, 0.36, 1] }}
+          transition={opening ? { duration: 0 } : { duration: 0.6, delay: delay + index * stagger, ease: [0.22, 1, 0.36, 1] }}
         >
           {line}
         </motion.span>
