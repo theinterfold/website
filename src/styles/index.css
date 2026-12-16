@@ -43,6 +43,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   #interfold-announcement :is(a, button) { transition: color 150ms cubic-bezier(.4, 0, .2, 1); }
+
+  /* Match the paper behind the hero until the announcement slides into place. */
+  html[data-if-intro] body { animation: if-paper var(--if-open-time) cubic-bezier(.33, 0, .2, 1) backwards; }
+  #interfold-announcement[data-arrival="waiting"] { visibility: hidden; }
+  #interfold-announcement[data-arrival="enter"] {
+    animation: if-notice-in 520ms cubic-bezier(.32, 0, .16, 1) 100ms backwards;
+  }
+  #interfold-announcement:focus-within { animation: none; }
+  @keyframes if-notice-in {
+    from { visibility: hidden; transform: translateY(-100%); opacity: 0; }
+    70% { opacity: 1; }
+    to { visibility: visible; transform: none; }
+  }
 }
 
 /* Follow the sticky mobile header until the notice scrolls away.
