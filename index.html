@@ -87,7 +87,7 @@
       if(cached!==null)restore=Math.max(0,Number(cached)||0);
     }catch{}
   }
-  let stop=()=>{},current;
+  let stop=()=>{},endIntro=()=>{},current;
   const seen=new Set();
   function capable(){
     return !motion.matches&&motion.addEventListener&&window.AbortController&&window.Worker&&window.OffscreenCanvas&&
@@ -111,6 +111,7 @@
   function begin(next){
     stop();
     if(current)delete page.dataset.ifReading;
+    endIntro();
     current=next;
     seen.add(next.path);
     try{sessionStorage.setItem(next.key,"1")}catch{}
@@ -267,9 +268,28 @@ function takeDrawing(plan){
    return m;
  }
 }
-  window.interfoldEntry={attachedPage,showStatic,mayPreload,fieldUrl,moonSize,direct2D,warmMoon,takeDrawing,discardMoon,plan,begin,restore,get current(){return current}};
+  window.interfoldEntry={attachedPage,showStatic,endIntro:()=>endIntro(),mayPreload,fieldUrl,moonSize,direct2D,warmMoon,takeDrawing,discardMoon,plan,begin,restore,get current(){return current}};
   if(restore>8)page.style.overflowAnchor="none";
   begin(first);
+  if(initial==="participate")page.classList.add("interfold-theme-participate");
+  // Start with the pre-rendered document. Never wait for the renderer or
+  // replay the entrance on a history restore, anchor or in-app navigation.
+  if((initial===""||initial==="participate")&&!anchor&&nav?.type!=="back_forward"&&
+      Math.max(restore,scrollY)<=8&&!motion.matches&&!document.hidden&&window.AbortController&&motion.addEventListener){
+    page.dataset.ifIntro=nav?.type==="reload"||first.mode==="return"?"return":"first";
+    const events=new AbortController();
+    endIntro=()=>{
+      delete page.dataset.ifIntro;
+      events.abort();
+      endIntro=()=>{};
+    };
+    const opts={signal:events.signal,passive:true};
+    document.addEventListener("animationend",e=>{
+      if(e.animationName==="if-uncover")endIntro();
+    },opts);
+    for(const type of ["pagehide","hashchange"])window.addEventListener(type,endIntro,opts);
+    motion.addEventListener("change",endIntro,opts);
+  }
   if(first.path===""&&first.seconds){
     const prepare=()=>{
       if(current!==first||first.claimed||!capable()||page.dataset.ifOpening!=="waiting")return;

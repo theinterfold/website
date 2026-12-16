@@ -20,7 +20,6 @@
     }
     if (root.dataset.route === "") {
       const mobile = homeIsMobile();
-      if (mobile) root.querySelector(":scope > [data-home-header]")?.remove();
       const hidden = mobile ? "desktop" : "mobile";
       root.querySelector(':scope > [data-home-layout="' + hidden + '"]')?.replaceChildren();
     }

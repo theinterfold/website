@@ -5,7 +5,6 @@ import { preparePage, secondaryPages } from './secondaryPages';
 import Desktop from '../../imports/Desktop/Desktop';
 import { Header } from './Header';
 import { MobileVersion } from './MobileVersion';
-import { SiteMobileHeader } from './SiteMobileHeader';
 import { ParticipatePage } from './ParticipatePage';
 import { departure } from './drawingHandoff';
 import { discardFlow, flowSource, prepareFlow } from './ParticipateDrawing';
@@ -20,7 +19,7 @@ export const homeIsMobile = () => !window.matchMedia(desktopMedia).matches;
 type HeroPagePath = '' | 'participate' | 'fold-auction';
 type HeroOverlay = {
   fromPage: HeroPagePath | null;
-  fromTop: number;
+  bounds: DOMRect;
   id: number;
   page: HeroPagePath;
   surface: HTMLElement | null;
@@ -30,7 +29,7 @@ const CONTENT_ONLY_EXIT_CLASS = 'interfold-transition-content-exit';
 const CONTENT_ONLY_ENTER_CLASS = 'interfold-transition-content-enter';
 const HERO_OVERLAY_ACTIVE_CLASS = 'interfold-route-hero-active';
 const HERO_ROUTE_COMMIT_DELAY_MS = 160;
-const HERO_OVERLAY_CLEANUP_DELAY_MS = 740;
+const HERO_OVERLAY_FALLBACK_MS = 1100;
 
 function getPagePath() {
   if (typeof window === 'undefined') {
@@ -46,22 +45,6 @@ function applyPageTheme(page = getPagePath()) {
   }
 
   document.documentElement.classList.toggle('interfold-theme-participate', page === 'participate');
-}
-
-// Where to draw the transition's hero band, so it lands exactly on top of the
-// real one. This used to shortcut to 0 above the mobile breakpoint, which only
-// happened to be right on wide screens, where the hero does start at the top of
-// the viewport. At tablet widths the header sits above the hero and pushes it
-// down ~60px, so the overlay was drawn that much too high and the image visibly
-// jumped as the transition handed over. Measure it instead of assuming.
-function getHeroOverlayTop() {
-  const hero = Array.from(document.querySelectorAll<HTMLElement>('.interfold-hero-transition')).find(el => el.offsetWidth);
-
-  if (!(hero instanceof HTMLElement)) {
-    return 0;
-  }
-
-  return Math.max(0, hero.getBoundingClientRect().top);
 }
 
 function getHeroPagePath(page: string): HeroPagePath | null {
@@ -114,10 +97,11 @@ function HeroTransitionVisual({ page }: { page: HeroPagePath }) {
 }
 
 function HeroTransitionOverlay({ overlay }: { overlay: HeroOverlay }) {
+  const { top, left, width, height } = overlay.bounds;
   return (
     <div className="interfold-route-hero-overlay" aria-hidden="true">
       <div className="interfold-route-hero-layer if-depart" data-from={overlay.fromPage}
-        style={{ top: overlay.fromTop }}>
+        style={{ top, left, width, height }}>
         {overlay.surface ? (
           <div className="size-full" ref={node => {
             if (node && overlay.surface && node.firstChild !== overlay.surface) node.replaceChildren(overlay.surface);
@@ -227,9 +211,13 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
     let heroOverlayRouteTimer: number | undefined;
     let heroOverlayCleanupTimer: number | undefined;
 
+    let swipeEvents: AbortController | undefined;
     let waitFrame = 0;
     const clearTransitionModeClasses = () => {
       cancelAnimationFrame(waitFrame);
+      swipeEvents?.abort();
+      swipeEvents = undefined;
+      delete document.documentElement.dataset.ifExchange;
       window.dispatchEvent(new Event('if-overlay-end'));
       document.documentElement.classList.remove(CONTENT_ONLY_EXIT_CLASS);
       document.documentElement.classList.remove(CONTENT_ONLY_ENTER_CLASS);
@@ -244,6 +232,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       heroOverlayRouteTimer = undefined;
       pageMotion?.abort();
       pageMotion = undefined;
+      applyPageTheme(routePathRef.current);
       setHeroOverlay(null);
       clearTransitionModeClasses();
     };
@@ -271,6 +260,11 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
         return;
       }
 
+      const html = document.documentElement;
+      entry.endIntro();
+      if (nextHeroPage !== 'fold-auction' && routePathRef.current !== 'fold-auction') {
+        html.dataset.ifExchange = '';
+      }
       applyPageTheme(nextPage);
       plan.swipe = !!plan.seconds;
       if (plan.swipe && !nextPage) entry.warmMoon(plan, 'high');
@@ -278,14 +272,13 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
         preloadHeroImage(flowSource(plan));
         if (plan.swipe) prepareFlow();
       }
-      const html = document.documentElement;
       html.classList.add(CONTENT_ONLY_EXIT_CLASS);
       heroOverlayRouteTimer = window.setTimeout(() => {
         heroOverlayRouteTimer = undefined;
         const fromPage = getHeroPagePath(routePathRef.current);
-        const fromTop = getHeroOverlayTop();
+        // Preserve the exact crop before the destination resets scroll.
         const layer = fromPage !== null && window.scrollY <= 8 && currentHero.isConnected ? {
-          fromPage, fromTop, id: ++heroTransitionId.current, page: nextHeroPage,
+          fromPage, bounds: currentHero.getBoundingClientRect(), id: ++heroTransitionId.current, page: nextHeroPage,
           surface: departure(currentHero),
         } : null;
         html.classList.remove(CONTENT_ONLY_EXIT_CLASS);
@@ -293,9 +286,11 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
           html.classList.add(HERO_OVERLAY_ACTIVE_CLASS, CONTENT_ONLY_ENTER_CLASS);
         }
         commit(layer);
-        if (!layer) return;
+        if (!layer) {
+          clearTransitionModeClasses();
+          return;
+        }
         const outgoing = document.querySelector<HTMLElement>('.if-depart');
-        if (outgoing) outgoing.style.top = getHeroOverlayTop() + 'px';
 
         // Reveal a frame that has actually been painted. Worker startup alone
         // does not imply a visible image. Keep the old surface moving meanwhile.
@@ -318,11 +313,19 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
           }
           // The swipe has a deadline. An incoming wave that is still loading
           // owns its own timeline and must start from the first frame.
-          if (outgoing) outgoing.dataset.running = '';
-          heroOverlayCleanupTimer = window.setTimeout(() => {
+          const finish = () => {
+            window.clearTimeout(heroOverlayCleanupTimer);
             clearTransitionModeClasses();
             flushSync(() => setHeroOverlay(null));
-          }, HERO_OVERLAY_CLEANUP_DELAY_MS);
+          };
+          if (!outgoing) return finish();
+          swipeEvents = new AbortController();
+          outgoing.addEventListener('animationend', event => {
+            if (event.target === outgoing && event.animationName === 'if-draw-through') finish();
+          }, { signal: swipeEvents.signal });
+          outgoing.dataset.running = '';
+          // Safety net if a browser cancels the animation without an end event.
+          heroOverlayCleanupTimer = window.setTimeout(finish, HERO_OVERLAY_FALLBACK_MS);
         };
         reveal();
       }, HERO_ROUTE_COMMIT_DELAY_MS);
@@ -449,17 +452,16 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
   const isWebsiteLegal = route?.key === 'privacy' || route?.key === 'terms';
   const isNotFound = !route;
   const headerBackgroundPath = heroOverlay?.page ?? routePath;
-  const sharedHeader = (isParticipate || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)) ? (
-    <div data-home-header={isHome ? "" : undefined} className={isHome ? 'hidden md:contents' : 'contents'}>
-    <Header
-      activePath={isAuctionLegal ? 'fold-auction' : routePath}
-      backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
-      desktopPositionClassName="md:fixed md:left-0 md:top-0"
-      showDesktop={!isMobile}
-      showMobile={isParticipate || isFoldAuction || isAuctionLegal || isWebsiteLegal || isNotFound || (!isMobile && isHome)}
-    />
+  // Keep the same header mounted across both layouts and page changes.
+  const sharedHeader = (
+    <div className="contents">
+      <Header
+        activePath={isAuctionLegal ? 'fold-auction' : routePath}
+        backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
+        desktopPositionClassName="md:fixed md:left-0 md:top-0"
+      />
     </div>
-  ) : null;
+  );
 
   if (isNotFound) {
     return <>{sharedHeader}<NotFoundPage /></>;
@@ -510,7 +512,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
         {isMobile !== true && <Desktop />}
       </div>
       <div data-home-layout="mobile" className="contents md:hidden">
-        {isMobile !== false && <><SiteMobileHeader /><MobileVersion /></>}
+        {isMobile !== false && <MobileVersion />}
       </div>
       {heroOverlay && <HeroTransitionOverlay key={heroOverlay.id} overlay={heroOverlay} />}
     </>
