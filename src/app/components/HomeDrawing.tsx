@@ -1,6 +1,7 @@
 import { mountPageReading } from "./pageReading";
 import { useEffect, useRef, useState } from "react";
 import { releaseDrawing } from "./drawingHandoff";
+import { bindTouchPause } from "./touchPause";
 
 const WORKER = "/assets/lua-ef7e4d25683e.js";
 
@@ -40,6 +41,7 @@ export function HomeDrawing() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const controller = new AbortController();
     const events = { signal: controller.signal, passive: true };
+    const revealPause = bindTouchPause(panel, controller.signal);
     const dimensions = () => entry.moonSize(host.offsetWidth, host.offsetHeight);
     let worker: Worker | null = null;
     let field: ArrayBuffer | undefined;
@@ -126,11 +128,14 @@ export function HomeDrawing() {
             return;
           }
           setPlayback(paused ? "paused" : "playing");
+          if (!document.documentElement.hasAttribute("data-if-opening")) revealPause();
           if (!running()) thread.postMessage({ type: "active", active: false });
         }
         thread.onmessage = ({ data }) => receive(data);
         window.addEventListener("if-finish-wave", () => {
-          if (worker === thread) thread.postMessage({ type: "finish-wave" });
+          if (worker !== thread) return;
+          thread.postMessage({ type: "finish-wave" });
+          revealPause();
         }, events);
         if (staged) {
           controller.signal.addEventListener("abort", () => staged.abort.abort(), { once: true });

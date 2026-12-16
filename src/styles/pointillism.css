@@ -87,6 +87,15 @@
 }
 .orb-motion[aria-busy="true"] .orb-switch::after {display:none}
 @keyframes orb-loading {to {transform:rotate(360deg)}}
+/* Let a tap pass through the hidden control to the drawing. */
+[data-pause-idle] .orb-motion[data-playing="true"][aria-busy="false"]:not(:focus-visible,:active) {
+  pointer-events:none;
+}
+[data-pause-idle] .orb-motion[data-playing="true"][aria-busy="false"]:not(:focus-visible,:active) .orb-switch {
+  transform:var(--pause-rest);
+  opacity:0;
+  transition-timing-function:cubic-bezier(.4,0,.25,1),cubic-bezier(.4,0,.25,1),ease,ease;
+}
 @media (hover:hover) and (pointer:fine) {
   .interfold-hero-transition:not(:hover) .orb-motion[data-playing="true"]:not(:focus-visible) .orb-switch {
     transform:var(--pause-rest);

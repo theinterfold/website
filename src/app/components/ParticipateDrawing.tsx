@@ -2,6 +2,7 @@ import { mountPageReading } from "./pageReading";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { HeroImage, participateHeroSources } from "./HeroImage";
 import { releaseDrawing } from "./drawingHandoff";
+import { bindTouchPause } from "./touchPause";
 
 const mobile = "(max-width: 600px)";
 const seeding = "(scripting: enabled) and (prefers-reduced-motion: no-preference)";
@@ -112,6 +113,8 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
   let dead = false;
   let lastSize = "";
 
+  const input = new AbortController();
+  const revealPause = bindTouchPause(panel, input.signal);
   const button = document.createElement("button");
   button.type = "button";
   button.className = "orb-motion";
@@ -123,6 +126,7 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
   function arrived() {
     span = 0;
     delete host.dataset.arriving;
+    if (ready) revealPause();
   }
 
   function skip() {
@@ -179,6 +183,7 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
           worker = early.worker as Worker;
           lastSize = early.size.join();
           ready = !!early.ready;
+          if (ready && !span) revealPause();
           early = null;
         } else {
           canvas = document.createElement("canvas");
@@ -195,6 +200,7 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
           if (data === "arrived") return arrived();
           if (data !== "painted") return failed();
           ready = true;
+          if (!span) revealPause();
           canvas.style.visibility = "visible";
           update();
         };
@@ -278,7 +284,6 @@ function mountParticipate(host: HTMLDivElement, panel: HTMLElement, fullPoster: 
     });
   }
 
-  const input = new AbortController();
   const options = { signal: input.signal, passive: true };
   panel.addEventListener("pointerdown", down, options);
   panel.addEventListener("pointerup", tap, options);
