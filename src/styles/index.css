@@ -3,6 +3,52 @@
 @import './theme.css';
 @import '../../packages/site-header/lib/styles.css';
 
+#interfold-announcement {
+  position: relative;
+  padding: 12px 48px;
+  background-color: #121718;
+  color: #fff;
+  font: 400 14px/20px Inter, system-ui, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#interfold-announcement .if-session { color: #D9FCE8; }
+
+#interfold-announcement a {
+  color: #82f5ad;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+#interfold-announcement button:not([hidden]) {
+  position: absolute;
+  inset-inline-end: max(4px, (100% - var(--site-chrome-width)) / 2 + 12px);
+  inset-block: 0;
+  margin-block: auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+#interfold-announcement a:is(:hover, :focus-visible) { color: #fff; }
+#interfold-announcement button:is(:hover, :focus-visible) { color: #82f5ad; }
+#interfold-announcement :focus-visible { outline: 2px solid #82f5ad; outline-offset: 3px; }
+#interfold-announcement button:focus-visible { outline-offset: -6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #interfold-announcement :is(a, button) { transition: color 150ms cubic-bezier(.4, 0, .2, 1); }
+}
+
+/* Follow the sticky mobile header until the notice scrolls away.
+   The open menu keeps the shared fixed close button over its full-screen panel. */
+.site-header-menu-trigger.site-menu-docked { position: absolute; }
+
 #root:has(> .interfold-page-transition.bg-white:not(.min-h-screen)) {
   display: flex;
   flex-direction: column;

@@ -449,6 +449,33 @@ function takeDrawing(plan){
         .slick-cloned, .slick-dots { display: none !important; }
       </style>
     </noscript>
+    <aside id="interfold-announcement" aria-label="Announcement">
+      <span class="if-session">Session</span> is joining the Interfold ecosystem. <a href="https://blog.theinterfold.com/interfold-expands-with-session">Learn more.</a>
+      <button type="button" aria-label="Dismiss announcement" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+    </aside>
+    <script>
+      // Outside the hydrated root so a previous dismissal applies before first paint.
+      (() => {
+        const key = "interfold-session-2026";
+        const notice = document.getElementById("interfold-announcement");
+        const close = notice.querySelector("button");
+        try {
+          notice.hidden = localStorage.getItem(key) === "1";
+        } catch { /* Storage is optional in private windows. */ }
+        close.hidden = false;
+        close.addEventListener("click", () => {
+          notice.hidden = true;
+          try { localStorage.setItem(key, "1"); } catch { /* Dismiss for this page only. */ }
+          const home = Array.from(document.querySelectorAll(".site-header-brand"))
+            .find(link => link.getClientRects().length);
+          home?.focus({ preventScroll: true });
+        });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -458,7 +458,7 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       <Header
         activePath={isAuctionLegal ? 'fold-auction' : routePath}
         backgroundClassName={isWebsiteLegal || isNotFound || headerBackgroundPath === 'participate' || headerBackgroundPath === 'auction/legal' ? 'bg-white' : 'bg-[#d9fce8]'}
-        desktopPositionClassName="md:fixed md:left-0 md:top-0"
+        desktopPositionClassName="md:sticky md:top-0 md:h-0"
       />
     </div>
   );
