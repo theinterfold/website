@@ -62,7 +62,7 @@
     align-content: end;
     overflow: clip;
     grid-template-rows: minmax(0, 1fr);
-    animation: if-notice-in 420ms cubic-bezier(.32, 0, .16, 1) backwards;
+    animation: if-notice-in 560ms cubic-bezier(.23, 0, .1, 1) backwards;
   }
   #interfold-announcement[data-arrival="enter"]:focus-within { animation: none; }
   @keyframes if-notice-in {

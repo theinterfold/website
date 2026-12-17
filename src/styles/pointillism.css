@@ -241,8 +241,25 @@ html.interfold-transition-content-enter .interfold-page-transition .interfold-ne
     inset:0;
     pointer-events:none;
     background:var(--interfold-page-background);
-    animation:if-uncover var(--if-open-time) cubic-bezier(.39,0,.17,1) both,
+    animation:if-uncover var(--if-swipe-time,var(--if-open-time)) var(--if-swipe-ease,cubic-bezier(.39,0,.17,1)) both,
               if-paper var(--if-open-time) cubic-bezier(.33,0,.2,1) backwards;
+  }
+  /* The home artwork and the page colour finish independently. */
+  html[data-if-intro] .if-home .interfold-hero-transition::after {
+    --if-swipe-time:840ms;
+    --if-swipe-ease:cubic-bezier(.35,0,.14,1);
+  }
+  html[data-if-intro="return"] .if-home .interfold-hero-transition::after {
+    --if-swipe-time:600ms;
+  }
+  @media (min-width:1280px) {
+    /* Only the desktop header overlaps the artwork. Stop at its lower
+       edge so the last part of the easing stays visible. */
+    html[data-if-intro] .if-home .interfold-hero-transition::after {
+      --if-swipe-stop:63px;
+      --if-swipe-time:var(--if-open-time);
+      --if-swipe-ease:cubic-bezier(.37,0,.13,1);
+    }
   }
   html[data-if-intro] .site-header-chrome[data-ready="false"] {
     visibility:hidden;
@@ -261,7 +278,10 @@ html.interfold-transition-content-enter .interfold-page-transition .interfold-ne
     animation-delay:80ms;
   }
   @keyframes if-paper { from { background-color:white } }
-  @keyframes if-uncover { from { transform:translateY(0) } to { transform:translateY(-100%) } }
+  @keyframes if-uncover {
+    from { transform:translateY(0) }
+    to { transform:translateY(calc(-100% + var(--if-swipe-stop,0px))) }
+  }
   @keyframes if-strip { from { clip-path:inset(0 0 100%) } to { clip-path:inset(0) } }
 }
 
