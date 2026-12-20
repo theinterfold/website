@@ -1,5 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/ciphernode",
+      "destination": "https://docs.theinterfold.com/operate",
+      "permanent": true
+    },
+    {
+      "source": "/auction",
+      "destination": "/fold-auction",
+      "permanent": true
+    }
+  ]
 }
