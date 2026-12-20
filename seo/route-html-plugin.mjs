@@ -39,10 +39,11 @@ export function routeHtmlPlugin() {
         response.end(sitemapXml());
       });
     },
-    configurePreviewServer(server) {
+    async configurePreviewServer(server) {
       // Match Vercel's static clean URLs and custom 404 locally; Vite's default
       // SPA fallback would mask missing routes with a 200 homepage response.
       const root = resolve(server.config.root, server.config.build.outDir);
+      const { redirects } = JSON.parse(await readFile(resolve(server.config.root, 'vercel.json'), 'utf8'));
       server.middlewares.use(async (request, response, next) => {
         if (request.method !== 'GET' && request.method !== 'HEAD') return next();
         const url = new URL(request.url ?? '/', 'http://localhost');
@@ -50,6 +51,12 @@ export function routeHtmlPlugin() {
         const cleanPath = path === '/index.html' ? '/' : path.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
         if (path !== cleanPath) {
           response.writeHead(308, { Location: cleanPath + url.search });
+          response.end();
+          return;
+        }
+        const redirect = redirects.find(({ source }) => source === path);
+        if (redirect) {
+          response.writeHead(redirect.permanent ? 308 : 307, { Location: redirect.destination + url.search });
           response.end();
           return;
         }
