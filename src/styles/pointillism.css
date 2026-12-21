@@ -123,20 +123,6 @@ html[data-if-reading] .interfold-hero-transition img:not([data-orb-poster]),
 @media(max-width:767px){.interfold-home-hero-image[data-orb-poster],.orb-layer{width:max(100%,601px)}}@media(prefers-reduced-motion:reduce){.orb-layer,.orb-motion{display:none}}@media(min-width:1850px){.interfold-home-hero-image[data-orb-poster],.orb-layer{width:1850px;box-shadow:0 0 0 100vw #121718}.orb-layer canvas{-webkit-mask-image:linear-gradient(90deg,#0000,#000 8% 92%,#0000);mask-image:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000)}}
 
 
-/* Decorative artwork. The native carousel stays in charge of all touches. */
-.print-wrap,.print-stage{position:absolute;inset:0;display:block}
-.print-stage canvas{position:absolute;left:50%;top:52%;width:100%;height:auto;max-height:100%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
-@media(min-width:1024px){
-  .lg\:h-\[550px\]:has(.print-wrap){height:496px}
-}
-.mobile-what-possible-carousel .min-h-\[580px\]{min-height:504px;gap:8px}
-.mobile-what-possible-carousel .h-\[324px\]{height:294px}
-.mobile-what-possible-carousel .slick-dots{margin-top:4px}
-.mobile-what-possible-carousel .slick-dots li,.mobile-what-possible-carousel .slick-dots li button,.mobile-what-possible-carousel .slick-dots li button::before{height:44px;width:44px;line-height:44px}
-.mobile-what-possible-carousel .slick-dots li{margin:0}
-.mobile-what-possible-carousel .slick-dots li button:focus-visible{outline:2px solid #3a5e3c;outline-offset:-4px;border-radius:50%}
-.print-card-copy{line-height:1.24}
-
 /* Keep the disk in the same place while the live field starts. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-if-opening] .interfold-hero-transition,

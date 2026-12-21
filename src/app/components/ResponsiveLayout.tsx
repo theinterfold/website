@@ -404,7 +404,8 @@ export function ResponsiveLayout({ initialPath }: { initialPath?: string }) {
       navigation++;
       if (nextRoute === routePathRef.current && nextRoute === getPagePath()) {
         if (pageMotion || heroOverlayRouteTimer) stopTransition();
-        if (url.href === window.location.href) event.preventDefault();
+        // A repeated fragment still needs the browser's native scroll and focus.
+        if (!url.hash && url.href === window.location.href) event.preventDefault();
         return;
       }
       event.preventDefault();

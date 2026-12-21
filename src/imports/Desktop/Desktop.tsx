@@ -5,10 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import svgPaths from "./svg-coxcrzwjvg";
 import { ExecutionFlowReveal, EXECUTION_FLOW_PEN_EASE, ExecutionFlowPaint } from "../../app/components/ExecutionFlowReveal";
-import { PointArtwork } from "../../app/components/PointArtwork";
-import imgChatGptImageApr232026051856Pm11 from "./a80fa66d44b0ff61c570b989d6fb551d46380225.webp";
-import imgChatGptImageApr232026051856Pm12 from "./2ed5559bf52ac38f0d906307f0ed5c48d52a224a.webp";
-import imgChatGptImageApr232026051856Pm13 from "./5358f3e3b9a49f0d5d69994ddaa8f725c44612c4.webp";
+import { PossibilityPanels } from "../../app/components/PossibilityPanels";
 import aragonLogo from "./aragon-ant-logo-full.svg?no-inline";
 import aztecLogo from "./aztec-wordmark-dark.svg";
 import boundlessLogo from "./boundless-logo.svg";
@@ -256,105 +253,13 @@ function AnimatedButtonContent({
   );
 }
 
-function Frame22() {
-  return (
-    <div className="relative shrink-0 w-full">
-      <div className="content-stretch flex flex-col font-['ABC_Gramercy:Regular',sans-serif] gap-[8px] items-start not-italic p-[16px] relative size-full text-[#d9fce8]">
-        <div className="leading-[0] relative shrink-0 text-[24px] md:text-[28px] lg:text-[32px] tracking-[-0.96px]">
-          <p className="leading-[0.95] mb-0">Fairer market</p>
-          <p className="leading-[0.95]">mechanisms</p>
-        </div>
-        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Sealed-bid and batch auctions where bids remain private while outcomes remain verifiable.</p>
-      </div>
-    </div>
-  );
-}
-
-function Frame24() {
-  return (
-    <div className="relative shrink-0 w-full">
-      <div className="content-stretch flex flex-col font-['ABC_Gramercy:Regular',sans-serif] gap-[8px] items-start not-italic p-[16px] relative size-full text-[#d9fce8]">
-        <div className="leading-[0] relative shrink-0 text-[24px] md:text-[28px] lg:text-[32px] tracking-[-0.96px]">
-          <p className="leading-[0.95] mb-0">Stronger democratic</p>
-          <p className="leading-[0.95]">systems</p>
-        </div>
-        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Confidential ballots with verifiable tallying, receipt-free voting, and no trusted ballot operator.</p>
-      </div>
-    </div>
-  );
-}
-
-function Frame25() {
-  return (
-    <div className="relative shrink-0 w-full">
-      <div className="content-stretch flex flex-col font-['ABC_Gramercy:Regular',sans-serif] gap-[8px] items-start not-italic p-[16px] relative size-full text-[#d9fce8]">
-        <div className="leading-[0] relative shrink-0 text-[24px] md:text-[28px] lg:text-[32px] tracking-[-0.96px]">
-          <p className="leading-[0.95] mb-0">Collaborative</p>
-          <p className="leading-[0.95]">Intelligence</p>
-        </div>
-        <p className="print-card-copy leading-[1.075] relative shrink-0 text-[13px] md:text-[14px] lg:text-[14px] max-w-full">Multiple parties compute across sensitive data and produce shared results without revealing the underlying inputs.</p>
-      </div>
-    </div>
-  );
-}
-
-function Frame23() {
-  return (
-    <div className={`${THREE_COLUMN_GRID_CLASS} content-stretch items-stretch relative shrink-0 md:auto-rows-fr lg:h-[550px]`}>
-      <ScrollFadeIn className="w-full h-full" delay={0.3}>
-        <div className="bg-[#121718] content-stretch flex h-full flex-col items-start overflow-hidden p-[8px] relative rounded-[24px] shrink-0 w-full max-w-none lg:h-[550px]">
-          <ScrollFadeIn className="w-full" delay={0.75}>
-            <Frame22 />
-          </ScrollFadeIn>
-          <div className="relative mt-auto flex min-h-[240px] flex-1 items-center justify-center overflow-hidden rounded-[24px] shrink-0 w-full" data-name="ChatGPT Image Apr 23, 2026, 05_18_56 PM (1) 1">
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
-              <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
-              <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <PointArtwork kind={0} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[185.58%] -translate-x-1/2 translate-y-[28px]" src={imgChatGptImageApr232026051856Pm11} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </ScrollFadeIn>
-      <ScrollFadeIn className="w-full h-full" delay={0.4}>
-        <div className="bg-[#121718] content-stretch flex h-full flex-col items-start overflow-hidden p-[8px] relative rounded-[24px] shrink-0 w-full max-w-none lg:h-[550px]">
-          <ScrollFadeIn className="w-full" delay={0.85}>
-            <Frame24 />
-          </ScrollFadeIn>
-          <div className="relative mt-auto flex min-h-[240px] flex-1 items-center justify-center overflow-hidden rounded-[24px] shrink-0 w-full" data-name="ChatGPT Image Apr 23, 2026, 05_18_56 PM (1) 1">
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
-              <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
-              <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <PointArtwork kind={1} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[155.47%] -translate-x-1/2 translate-y-[10px]" src={imgChatGptImageApr232026051856Pm12} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </ScrollFadeIn>
-      <ScrollFadeIn className="w-full h-full" delay={0.5}>
-        <div className="bg-[#121718] content-stretch flex h-full flex-col items-start overflow-hidden p-[8px] relative rounded-[24px] shrink-0 w-full max-w-none lg:h-[550px]">
-          <ScrollFadeIn className="w-full" delay={0.95}>
-            <Frame25 />
-          </ScrollFadeIn>
-          <div className="relative mt-auto flex min-h-[240px] flex-1 items-center justify-center overflow-hidden rounded-[24px] shrink-0 w-full" data-name="ChatGPT Image Apr 23, 2026, 05_18_56 PM (1) 1">
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[24px]">
-              <div className="absolute bg-[#121718] inset-0 rounded-[24px]" />
-              <div className="absolute inset-0 mix-blend-plus-lighter overflow-hidden rounded-[24px]">
-                <PointArtwork kind={2} className="absolute bottom-0 h-auto left-1/2 max-w-none w-[159.86%] -translate-x-1/2 translate-y-[12px]" src={imgChatGptImageApr232026051856Pm13} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </ScrollFadeIn>
-    </div>
-  );
-}
-
 function Frame19() {
   return (
     <div className="relative bg-[#d9fce8] content-stretch flex flex-col gap-[64px] md:gap-[96px] items-center justify-center py-[64px] md:py-[112px] w-full">
       <Frame16 />
-      <Frame23 />
+      <ScrollFadeIn className="panels-reveal w-full" delay={0.3}>
+        <PossibilityPanels />
+      </ScrollFadeIn>
     </div>
   );
 }
