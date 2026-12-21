@@ -12,15 +12,22 @@ type Drawing = {
   fallback: () => void;
 };
 
-// Share one renderer across the three cards and the carousel's cloned slides.
+// Share one renderer across the three panels.
 const drawings = new Map<number, Drawing>();
 let nextId = 0;
 let renderer: Worker | undefined;
 
+const mounted = new WeakMap<HTMLElement, number>();
+
+export function pullArtwork(stage: HTMLElement, force: number, grip: number) {
+  const id = mounted.get(stage);
+  if (id !== undefined) renderer?.postMessage({ type: "pull", id, force, grip });
+}
+
 function getRenderer() {
   if (renderer) return renderer;
 
-  const worker = new Worker("/assets/gravuras-a201436891e9.js", { type: "classic" });
+  const worker = new Worker("/assets/gravuras-flex-b981da6c16b5.js", { type: "classic" });
   worker.onmessage = ({ data }: MessageEvent<{ id: number; ready: boolean }>) => {
     const drawing = drawings.get(data.id);
     if (data.ready) drawing?.ready();
@@ -38,8 +45,6 @@ function getRenderer() {
 
 function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkProps) {
   const id = ++nextId;
-  const slide = stage.closest(".slick-slide");
-  const backing = stage.closest<HTMLElement>(".mix-blend-plus-lighter");
   const page = stage.closest(".interfold-page-transition");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
@@ -58,14 +63,12 @@ function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkP
   let stopped = false;
   let preload: IntersectionObserver | undefined;
   let visibility: IntersectionObserver | undefined;
-  let currentSlide: MutationObserver | undefined;
 
   function sync() {
     if (!ready || stopped) return;
-    const current = !slide || slide.classList.contains("slick-current");
     // Keep the first drawing on the card during a fast flick. The field
     // resumes from the same time as soon as the reader slows down.
-    const play = current && visible && !reduced.matches && !document.hidden &&
+    const play = visible && !reduced.matches && !document.hidden &&
       !page?.hasAttribute("data-if-fast");
     if (play === active) return;
     active = play;
@@ -99,7 +102,7 @@ function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkP
   }
 
   function onPointer(event: PointerEvent) {
-    // All touch gestures belong to the native carousel.
+    // Touch gestures belong to the panel row.
     if (!active || event.pointerType !== "mouse" || !event.isPrimary) return;
     if (event.type === "pointerdown") cancelMove();
     const bounds = canvas.getBoundingClientRect();
@@ -123,11 +126,10 @@ function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkP
     active = false;
     events.abort();
     stage.style.pointerEvents = "";
-    backing?.style.removeProperty("mix-blend-mode");
-    currentSlide?.disconnect();
     preload?.disconnect();
     visibility?.disconnect();
     if (started) renderer?.postMessage({ type: "remove", id });
+    mounted.delete(stage);
     drawings.delete(id);
     if (drawings.size === 0) {
       if (renderer) retireRenderer(renderer);
@@ -153,11 +155,10 @@ function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkP
     started = true;
     try {
       const worker = getRenderer();
-      // The fallback still uses the original additive image.
-      if (backing) backing.style.mixBlendMode = "normal";
       stage.appendChild(canvas);
       const surface = canvas.transferControlToOffscreen();
       readyTimer = window.setTimeout(fallback, 5500);
+      mounted.set(stage, id);
       worker.postMessage({ type: "add", id, kind, canvas: surface }, [surface]);
     } catch {
       fallback();
@@ -190,20 +191,15 @@ function mountArtwork(stage: HTMLSpanElement, { kind, src, className }: ArtworkP
   document.addEventListener("visibilitychange", sync, options);
   page?.addEventListener("if-scroll-speed", sync, options);
 
-  if (slide) {
-    currentSlide = new MutationObserver(sync);
-    currentSlide.observe(slide, { attributes: true, attributeFilter: ["class"] });
-  }
-
-  // Draw a still just before entry. Animate only the visible/current card.
+  // A sliver of the next panel only needs its first, still frame.
   preload = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) start();
   }, { rootMargin: "320px 0px" });
   visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && entry.intersectionRatio > 0.03;
+    visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
     if (visible) start();
     sync();
-  }, { threshold: [0, 0.035] });
+  }, { threshold: [0, 0.5] });
   preload.observe(stage);
   visibility.observe(stage);
   return cleanup;

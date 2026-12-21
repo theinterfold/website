@@ -4,16 +4,9 @@ import { type ReactNode } from "react";
 import { NetworkStrip } from "./NetworkStrip";
 import { BUTTON_SIZE, SUPPORTING_LINE, TITLE_BLOCK_GAP } from "./titleBlock";
 import { useStartOnInView } from "./useStartOnInView";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-
 // Importar as mesmas imagens e SVGs do desktop
 import svgPaths from "../../imports/Desktop/svg-coxcrzwjvg";
-import { PointArtwork } from "./PointArtwork";
-import imgChatGptImageApr232026051856Pm11 from "../../imports/Desktop/a80fa66d44b0ff61c570b989d6fb551d46380225.webp";
-import imgChatGptImageApr232026051856Pm12 from "../../imports/Desktop/2ed5559bf52ac38f0d906307f0ed5c48d52a224a.webp";
-import imgChatGptImageApr232026051856Pm13 from "../../imports/Desktop/5358f3e3b9a49f0d5d69994ddaa8f725c44612c4.webp";
+import { PossibilityPanels } from "./PossibilityPanels";
 import aragonLogo from "../../imports/Desktop/aragon-ant-logo-full.svg?no-inline";
 import aztecLogo from "../../imports/Desktop/aztec-wordmark-dark.svg";
 import boundlessLogo from "../../imports/Desktop/boundless-logo.svg";
@@ -25,7 +18,6 @@ import { HeroImage, homeHeroSources } from "./HeroImage";
 import { HoverArrowLink } from "./HoverArrowLink";
 import { LineReveal } from "./LineReveal";
 import { ScrollFadeIn } from "./ScrollFadeIn";
-import { useMobileCarouselOpacity } from "./useMobileCarouselOpacity";
 
 function MobilePartnerLogoFrame({
   children,
@@ -212,20 +204,6 @@ const mobileLogos = [
 
 export function MobileVersion() {
   const logoMarquee = useStartOnInView();
-  const possibilityCarouselRef = useMobileCarouselOpacity();
-
-  const carouselSettings = {
-    centerMode: true,
-    centerPadding: '0px',
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: false,
-    swipeToSlide: true,
-    touchThreshold: 10,
-  };
 
   return (
     <div className="interfold-page-transition if-home min-h-screen w-full overflow-x-clip bg-white">
@@ -329,8 +307,8 @@ export function MobileVersion() {
       </ScrollFadeIn>
 
       {/* What Becomes Possible Section */}
-      <ScrollFadeIn className="bg-[#d9fce8] px-6 py-16 pb-24">
-        <div className="mx-auto mb-12 w-full max-w-[320px] text-center">
+      <div className="bg-[#d9fce8] py-16 pb-24">
+        <ScrollFadeIn className="mx-auto mb-12 w-[calc(100%_-_48px)] max-w-[320px] text-center">
           <p className="font-['Office_Code_Pro:Medium',sans-serif] mb-3 text-[12px] leading-[1.2] tracking-[1.2px] uppercase text-[#8a9c90]">
             What Becomes Possible
           </p>
@@ -339,86 +317,11 @@ export function MobileVersion() {
             <p className={`mt-3 text-[#687d71] ${SUPPORTING_LINE}`}>
               When shared outcomes no longer require exposing private inputs or trusting a single operator.
             </p>
-        </div>
-
-        <div className="mx-auto w-full max-w-md">
-          <div className="mobile-what-possible-carousel -mx-1.5 w-[calc(100%+12px)]" ref={possibilityCarouselRef}>
-          <Slider {...carouselSettings}>
-            <div className="h-full px-1.5">
-              <div className="flex h-full min-h-[580px] flex-col gap-[20px] rounded-[24px] bg-[#121718] p-[8px]">
-                <div className="flex flex-col gap-[8px] p-[16px] font-['ABC_Gramercy:Regular',sans-serif] text-[#d9fce8]">
-                  <div className="text-[32px] leading-[0.95] tracking-[-0.96px]">
-                    <p className="mb-0 whitespace-pre">Fairer market </p>
-                    <p className="whitespace-pre">mechanisms</p>
-                  </div>
-                  <p className="print-card-copy text-[14px] leading-[1.075]">
-                    Sealed-bid and batch auctions where bids remain private while outcomes remain verifiable.
-                  </p>
-                </div>
-                <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
-                  <div className="absolute inset-0 bg-[#121718]" />
-                  <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <PointArtwork
-                      kind={0}
-                      className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[16px]"
-                      src={imgChatGptImageApr232026051856Pm11}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="h-full px-1.5">
-              <div className="flex h-full min-h-[580px] flex-col gap-[20px] rounded-[24px] bg-[#121718] p-[8px]">
-                <div className="flex flex-col gap-[8px] p-[16px] font-['ABC_Gramercy:Regular',sans-serif] text-[#d9fce8]">
-                  <div className="text-[32px] leading-[0.95] tracking-[-0.96px]">
-                    <p className="mb-0 whitespace-pre">Stronger democratic </p>
-                    <p className="whitespace-pre">systems</p>
-                  </div>
-                  <p className="print-card-copy text-[14px] leading-[1.075]">
-                    Confidential ballots with verifiable tallying, receipt-free voting, and no trusted ballot operator.
-                  </p>
-                </div>
-                <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
-                  <div className="absolute inset-0 bg-[#121718]" />
-                  <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <PointArtwork
-                      kind={1}
-                      className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[8px]"
-                      src={imgChatGptImageApr232026051856Pm12}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="h-full px-1.5">
-              <div className="flex h-full min-h-[580px] flex-col gap-[20px] rounded-[24px] bg-[#121718] p-[8px]">
-                <div className="flex flex-col gap-[8px] p-[16px] font-['ABC_Gramercy:Regular',sans-serif] text-[#d9fce8]">
-                  <div className="text-[32px] leading-[0.95] tracking-[-0.96px]">
-                    <p className="mb-0 whitespace-pre">Collaborative </p>
-                    <p className="whitespace-pre">Intelligence</p>
-                  </div>
-                  <p className="print-card-copy text-[14px] leading-[1.075]">
-                    Multiple parties compute across sensitive data and produce shared results without revealing the underlying inputs.
-                  </p>
-                </div>
-                <div className="relative mt-auto h-[324px] w-full shrink-0 overflow-hidden">
-                  <div className="absolute inset-0 bg-[#121718]" />
-                  <div className="absolute inset-0 mix-blend-plus-lighter">
-                    <PointArtwork
-                      kind={2}
-                      className="h-full w-full object-cover object-bottom scale-[1.02] translate-y-[8px]"
-                      src={imgChatGptImageApr232026051856Pm13}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Slider>
-          </div>
-        </div>
-      </ScrollFadeIn>
+        </ScrollFadeIn>
+        <ScrollFadeIn className="panels-reveal">
+          <PossibilityPanels />
+        </ScrollFadeIn>
+      </div>
 
       <HelpNetwork />
       <GoDeeper />

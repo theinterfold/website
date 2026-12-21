@@ -1,0 +1,45 @@
+/* The grain clouds have different amounts of built-in black space.
+   Align their visible edges to a 10% inset, keeping their natural aspect ratios.
+   The 344 × 268 canvases contain approximately 310 / 275 / 318 units of ink. */
+.panel-print .print-wrap,
+.panel-print .print-stage {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.panel-print [data-print="0"] {
+  --art-width: 89%;
+  --art-offset: translate(-50%, 5%);
+  --poster-width: 174%;
+  --poster-offset: translate(-50.25%, 21.5%);
+}
+.panel-print [data-print="1"] {
+  --art-width: 100%;
+  --art-offset: translate(-49%, 13%);
+  --poster-width: 146%;
+  --poster-offset: translate(-50.25%, 15%);
+}
+.panel-print [data-print="2"] {
+  --art-width: 86.5%;
+  --art-offset: translate(-50%, 8.5%);
+  --poster-width: 145%;
+  --poster-offset: translate(-50.25%, 18.5%);
+}
+.panel-print .print-stage canvas,
+.panel-print .print-wrap img {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: 10cqw;
+  width: var(--art-width);
+  height: auto;
+  max-width: none;
+  transform: var(--art-offset);
+}
+.panel-print .print-wrap img {
+  width: var(--poster-width);
+  transform: var(--poster-offset);
+  mix-blend-mode: plus-lighter;
+}
+/* The isolated stage is also the backdrop for WebP's additive blend. */
+.panel-print .print-stage { background: #121718; }

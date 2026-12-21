@@ -1,12 +1,11 @@
 import { ActorGlyph, type ActorGlyphName } from "./ActorGlyph";
-import Slider from "react-slick";
+import { PanelRow } from "./PanelRow";
 import { NetworkProgressSection } from "./NetworkProgressSection";
 import { ParticipateDrawing } from "./ParticipateDrawing";
 import { HoverArrowLink } from "./HoverArrowLink";
 import { ScrollFadeIn } from "./ScrollFadeIn";
 import { SectionLabel } from "./SectionLabel";
 import { BUTTON_SIZE, SUPPORTING_LINE, TITLE_BLOCK_GAP } from "./titleBlock";
-import { useMobileCarouselOpacity } from "./useMobileCarouselOpacity";
 
 // `outro` used to live on each pathway and was never rendered — dead strings
 // that still shipped in the bundle, including one about "invite-only testnet"
@@ -140,19 +139,6 @@ const foldActions = [
   },
 ];
 
-const carouselSettings = {
-  centerMode: true,
-  centerPadding: "0px",
-  dots: true,
-  infinite: true,
-  speed: 500,
-  slidesToShow: 1,
-  slidesToScroll: 1,
-  arrows: false,
-  swipeToSlide: true,
-  touchThreshold: 10,
-};
-
 function ParticipationCard({ pathway }: { pathway: (typeof pathways)[number] }) {
   const [pathwayNumber, ...pathwayTitleParts] = pathway.title.split(". ");
   const pathwayTitle = pathwayTitleParts.join(". ");
@@ -180,55 +166,50 @@ function ParticipationCard({ pathway }: { pathway: (typeof pathways)[number] }) 
     );
 
   return (
-    <article className="flex h-[640px]">
-      <div className="flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-[#121718] p-6 text-[#d9fce8]">
-        <div className="shrink-0">
-          <span className="font-['Office_Code_Pro:Medium',sans-serif] text-[14px] uppercase leading-[1.075] tracking-[1.4px] text-[#82f5ad]">
-            {pathwayNumber}
-          </span>
-          <h2 className="mt-3 font-['ABC_Gramercy:Regular',sans-serif] text-[32px] leading-[0.95] tracking-[-0.96px]">
-            {formattedTitle}
-          </h2>
-        </div>
-        <div className="my-7 h-px shrink-0 bg-[#82f5ad]/35" />
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="space-y-1 font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075]">
-            {pathway.copy.slice(0, -1).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <div className="flex-1" />
-          <div className="shrink-0">
-            <div className="mb-3 h-px bg-[#82f5ad]/35" />
-            <p className="font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075]">
-              {pathway.copy[pathway.copy.length - 1]}
-            </p>
-            <ul className="mt-5 space-y-3">
-              {pathway.bullets.map((bullet) => (
-                <li className="grid grid-cols-[7px_1fr] gap-3" key={bullet}>
-                  <span className="mt-[5px] size-[5px] rounded-full bg-[#82f5ad]" />
-                  <span className="whitespace-pre-line font-['Office_Code_Pro:Medium',sans-serif] text-[12px] uppercase leading-[1.38] tracking-[1.4px] text-[#82f5ad]">
-                    {bullet}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-7 flex shrink-0 flex-col gap-2">
-            {pathway.actions.map((action) => (
-              <HoverArrowLink
-                className={`flex w-full items-center justify-center ${BUTTON_SIZE} px-4 transition-colors hover:bg-[#3a5e3c] ${
-                  action.primary ? "bg-[#82f5ad] text-[#3a5e3c]" : "bg-[rgba(193,217,191,0.8)] text-[#3a5e3c]"
-                }`}
-                href={action.href}
-                key={action.label}
-                textClassName="font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075] text-[#3a5e3c] transition-colors group-hover:text-[#82f5ad]"
-              >
-                {action.label}
-              </HoverArrowLink>
-            ))}
-          </div>
-        </div>
+    <article className="rounded-[24px] bg-[#121718] p-6 text-[#d9fce8]">
+      <div className="shrink-0">
+        <span className="font-['Office_Code_Pro:Medium',sans-serif] text-[14px] uppercase leading-[1.075] tracking-[1.4px] text-[#82f5ad]">
+          {pathwayNumber}
+        </span>
+        <h2 className="mt-3 font-['ABC_Gramercy:Regular',sans-serif] text-[32px] leading-[0.95] tracking-[-0.96px]">
+          {formattedTitle}
+        </h2>
+      </div>
+      <div className="my-7 h-px shrink-0 bg-[#82f5ad]/35" />
+      <div className="space-y-1 pb-5 font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075]">
+        {pathway.copy.slice(0, -1).map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <div className="shrink-0">
+        <div className="mb-3 h-px bg-[#82f5ad]/35" />
+        <p className="font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075]">
+          {pathway.copy[pathway.copy.length - 1]}
+        </p>
+        <ul className="mt-5 space-y-3">
+          {pathway.bullets.map((bullet) => (
+            <li className="grid grid-cols-[7px_1fr] gap-3" key={bullet}>
+              <span className="mt-[5px] size-[5px] rounded-full bg-[#82f5ad]" />
+              <span className="whitespace-pre-line font-['Office_Code_Pro:Medium',sans-serif] text-[12px] uppercase leading-[1.38] tracking-[1.4px] text-[#82f5ad]">
+                {bullet}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-7 flex shrink-0 flex-col gap-2">
+        {pathway.actions.map((action) => (
+          <HoverArrowLink
+            className={`flex w-full items-center justify-center ${BUTTON_SIZE} px-4 transition-colors hover:bg-[#3a5e3c] ${
+              action.primary ? "bg-[#82f5ad] text-[#3a5e3c]" : "bg-[rgba(193,217,191,0.8)] text-[#3a5e3c]"
+            }`}
+            href={action.href}
+            key={action.label}
+            textClassName="font-['ABC_Gramercy:Regular',sans-serif] text-[14px] leading-[1.075] text-[#3a5e3c] transition-colors group-hover:text-[#82f5ad]"
+          >
+            {action.label}
+          </HoverArrowLink>
+        ))}
       </div>
     </article>
   );
@@ -265,8 +246,6 @@ function FoldCard({ item }: { item: (typeof foldActions)[number] }) {
 }
 
 export function ParticipatePage() {
-  const participationCarouselRef = useMobileCarouselOpacity();
-
   return (
     <div className="interfold-page-transition if-participate min-h-screen overflow-x-clip bg-[#d9fce8] text-[#3a5e3c]">
       <main>
@@ -356,9 +335,9 @@ export function ParticipatePage() {
           </div>
         </section>
 
-        <section className="bg-[#687d71] px-4 py-[64px] text-[#d9fce8] md:py-[112px]">
-          <div className="mx-auto max-w-[1052px]">
-            <ScrollFadeIn className="mx-auto w-full max-w-md text-center md:max-w-[600px]">
+        <section className="bg-[#687d71] py-[64px] text-[#d9fce8] md:py-[112px]">
+          <div className="mx-auto max-w-[1116px]">
+            <ScrollFadeIn className="mx-auto w-[calc(100%_-_32px)] max-w-md text-center md:max-w-[600px]">
               <SectionLabel className="text-[#d9fce8]/55">Participate</SectionLabel>
               <p className="mx-auto mt-[12px] max-w-[320px] font-['ABC_Gramercy:Regular',sans-serif] text-[24px] leading-[1.1] tracking-[-0.72px] md:max-w-none md:text-[32px] md:leading-[0.95] md:tracking-[-0.96px]">
                 Help form the network
@@ -367,24 +346,11 @@ export function ParticipatePage() {
                 Operate infrastructure, build applications, or bring a real-world use case.
               </p>
             </ScrollFadeIn>
-            <div className="mx-auto mt-16 w-full max-w-md min-[1100px]:hidden">
-              <div className="mobile-what-possible-carousel participation-pathways-carousel -mx-1.5 w-[calc(100%+12px)] [&_.slick-slide>div]:h-full [&_.slick-slide]:h-auto [&_.slick-track]:items-stretch" ref={participationCarouselRef}>
-              <Slider {...carouselSettings}>
-                {pathways.map((pathway) => (
-                  <div className="h-full px-1.5" key={pathway.title}>
-                    <ParticipationCard pathway={pathway} />
-                  </div>
-                ))}
-              </Slider>
-              </div>
-            </div>
-            <div className="mt-16 hidden grid-cols-3 gap-4 min-[1100px]:grid">
-              {pathways.map((pathway, index) => (
-                <ScrollFadeIn className="h-full w-full" delay={index * 0.1} key={pathway.title}>
-                  <ParticipationCard pathway={pathway} />
-                </ScrollFadeIn>
-              ))}
-            </div>
+            <ScrollFadeIn className="panels-reveal mt-16">
+              <PanelRow variant="pathways" label="Participation paths" titles={pathways.map(path => path.title)}>
+                {pathways.map(pathway => <ParticipationCard pathway={pathway} key={pathway.title} />)}
+              </PanelRow>
+            </ScrollFadeIn>
           </div>
         </section>
 
@@ -399,7 +365,7 @@ export function ParticipatePage() {
                 FOLD connects token holders to network participation and governance.
               </p>
             </ScrollFadeIn>
-            <div className="mx-auto mt-16 grid max-w-md gap-4 md:max-w-none md:grid-cols-3">
+            <div className="fold-actions mx-auto mt-16 grid max-w-md gap-4 md:max-w-none md:grid-cols-3">
               {foldActions.map((item, index) => (
                 <ScrollFadeIn className="h-full w-full" delay={index * 0.1} key={item.title}>
                   <FoldCard item={item} />

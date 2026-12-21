@@ -1,0 +1,197 @@
+@import "./print-bounds.css";
+
+.panel-row {
+  --indicator: #3a5e3c;
+  width: 100%;
+  max-width: 1116px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.panel-track {
+  --side: 24px;
+  --gap: 12px;
+  --cap: 360px;
+  --panel: min(var(--cap), 100cqw - var(--side) - var(--gap) - 20px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--panel);
+  column-gap: var(--gap);
+  position: relative;
+  padding-inline: var(--side);
+  /* Native scrolling also works before hydration and with JS disabled. */
+  overflow-x: auto;
+  scroll-padding-inline: var(--side);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  user-select: none;
+  cursor: grab;
+}
+.panel-track::-webkit-scrollbar { display: none; }
+.panel-track:active { cursor: grabbing; }
+.panel-track[data-elastic] {
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+  scroll-snap-type: none;
+}
+.panel-track article {
+  min-width: 0;
+  scroll-snap-align: start;
+  translate: var(--pan, 0) 0;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.panel-track article:last-child { scroll-snap-align: end; }
+.possibilities article {
+  display: flex;
+  flex-direction: column;
+  min-height: max(253.5px + .525 * var(--panel), 1.25 * var(--panel));
+  container-type: inline-size;
+  background: #121718;
+  color: #d9fce8;
+  font-family: "ABC_Gramercy", "Gramercy Fallback", sans-serif;
+}
+.possibilities h3,
+.possibilities p {
+  margin-inline: clamp(18px, 8cqw - 1px, 24px);
+}
+.possibilities h3 {
+  margin-top: clamp(18px, 8cqw - 1px, 24px);
+  min-height: 1.9em;
+  font-size: clamp(23px, (100cqw - 40px) / 8.65, 32px);
+  font-weight: 400;
+  line-height: .95;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.possibilities p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.24;
+}
+.panel-print {
+  position: relative;
+  flex: 1;
+  min-height: 75cqw;
+  overflow: hidden;
+}
+.pathways { --indicator: #d9fce8; }
+.pathways .panel-track {
+  --cap: 404px;
+  min-height: 640px;
+  grid-template-rows: auto auto 1fr auto auto;
+}
+.pathways article {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: subgrid;
+}
+@media (max-width: 355px) {
+  .pathways article { padding-inline: 18px; }
+}
+@media (min-width: 768px) {
+  @supports (grid-template-rows: subgrid) {
+    .fold-actions {
+      grid-template-rows: auto auto 1fr auto;
+      row-gap: 0;
+    }
+    .fold-actions > div, .fold-actions article {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+    }
+  }
+}
+
+.panel-steps {
+  display: flex;
+  margin-top: 4px;
+  justify-content: center;
+}
+.panel-steps button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.panel-steps button::after {
+  content: "";
+  background: var(--indicator);
+  width: 32px;
+  height: 3px;
+  border-radius: 3px;
+  opacity: .24;
+}
+.panel-steps button:hover::after { opacity: .58; }
+.panel-steps button[aria-pressed=true]::after { opacity: 1; }
+.panel-row :focus-visible { outline: 2px solid var(--indicator); outline-offset: -3px; }
+.pathways a:focus-visible { outline-offset: 3px; }
+
+@media (min-width: 600px) {
+  .possibilities .panel-track {
+    --side: 32px;
+    --gap: 16px;
+    --panel: min(360px, (100cqw - var(--side) - 2 * var(--gap) - 20px) / 2);
+  }
+  .possibilities article:nth-child(2) { scroll-snap-align: none; }
+}
+@media (min-width: 640px) {
+  .pathways .panel-track {
+    --side: 32px;
+    --gap: 16px;
+    --panel: calc((100cqw - var(--side) - 2 * var(--gap) - 20px) / 2);
+  }
+  .pathways article:nth-child(2) { scroll-snap-align: none; }
+}
+@media (min-width: 900px) {
+  .possibilities .panel-track {
+    --panel: calc((100cqw - 2 * var(--side) - 2 * var(--gap)) / 3);
+    overflow: visible;
+    touch-action: auto;
+    user-select: text;
+    cursor: auto;
+  }
+}
+@media (min-width: 992px) {
+  .pathways .panel-track {
+    --panel: calc((100cqw - 2 * var(--side) - 2 * var(--gap)) / 3);
+    overflow: visible;
+    touch-action: auto;
+    user-select: text;
+    cursor: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-steps button::after { transition: opacity .32s cubic-bezier(.22,1,.36,1); }
+  .interfold-page-transition .panels-reveal[data-if-rise] { transform: none; opacity: 1; transition: none; }
+  .panels-reveal:not([data-if-shown]) article { opacity: 0; transform: translateY(8px); }
+  .panels-reveal[data-if-shown] article {
+    transition: opacity .32s cubic-bezier(.22,1,.36,1), transform .32s cubic-bezier(.22,1,.36,1);
+  }
+  .panels-reveal article:nth-child(2) { transition-delay: 55ms; }
+  .panels-reveal article:nth-child(3) { transition-delay: 110ms; }
+  :is([data-if-fast], [data-if-reading], [data-read-now]) .panels-reveal article,
+  .panels-reveal:focus-within article { opacity: 1; transform: none; transition: none; }
+
+  /* During a drag the spring owns rotation, independently of the entrance. */
+  .panel-row .panel-track article[data-bending] {
+    position: relative;
+    transition-property: opacity;
+    transform-origin: 50% var(--focus);
+    transform: perspective(calc(5 * var(--depth-unit)))
+      translateZ(calc(-1 * var(--depth-unit) * sin(var(--pressure) * 16deg)))
+      rotateY(calc(var(--turn) * 16deg));
+  }
+  .panel-track article[data-bending]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(var(--edge), #dafbea, transparent 78%);
+    opacity: var(--light);
+  }
+}

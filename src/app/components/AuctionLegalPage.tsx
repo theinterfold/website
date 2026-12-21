@@ -480,11 +480,54 @@ const termsSections: LegalSection[] = [
   },
 ];
 
+function AuctionContents() {
+  return (
+    <details
+      id="auction-contents"
+      className="group mx-auto w-[calc(100%_-_32px)] max-w-[760px] scroll-mt-20 border-y border-[#3a5e3c]/30 md:w-[calc(100%_-_64px)]"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-['ABC_Gramercy:Regular',sans-serif] text-[22px] leading-none tracking-[-0.66px] [&::-webkit-details-marker]:hidden">
+        Contents · {termsSections.length} sections
+        <span aria-hidden="true" className="group-open:hidden">+</span>
+        <span aria-hidden="true" className="hidden group-open:inline">−</span>
+      </summary>
+      <nav aria-label="Auction terms sections" className="pb-3">
+        {termsSections.map(({ number, title }) => (
+          <a
+            key={number}
+            href={`#auction-section-${number}`}
+            className="flex min-h-11 items-center gap-3.5 border-t border-[#3a5e3c]/15 py-2 font-['ABC_Gramercy:Regular',sans-serif] text-[17px] leading-[1.1] hover:bg-[#d9fce8]/60 focus-visible:bg-[#d9fce8]/60"
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.currentTarget.closest("details")!.open = false;
+            }}
+          >
+            <span className="font-['Office_Code_Pro:Medium',sans-serif] text-xs tracking-[1.2px]">{number}</span>
+            {title}
+          </a>
+        ))}
+      </nav>
+    </details>
+  );
+}
+
 function LegalSectionRow({ section }: { section: LegalSection }) {
   return (
-    <article className="mx-auto max-w-[760px] border-t border-[#3a5e3c]/25 py-10 md:py-14">
+    <article id={`auction-section-${section.number}`} tabIndex={-1} className="mx-auto max-w-[760px] scroll-mt-20 border-t border-[#3a5e3c]/25 py-10 md:py-14">
       <header className="mb-7">
-        <span className="font-['Office_Code_Pro:Medium',sans-serif] text-[12px] leading-none tracking-[1.4px] text-[#82f5ad] md:text-[14px]">
+        <a
+          className="float-right -mt-2 inline-flex min-h-9 items-center px-1 font-['Office_Code_Pro:Medium',sans-serif] text-[12px] uppercase tracking-[1.2px] hover:underline"
+          href="#auction-contents"
+          onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const contents = document.querySelector<HTMLDetailsElement>("#auction-contents")!;
+            contents.open = true;
+            contents.querySelector("summary")?.focus({ preventScroll: true });
+          }}
+        >
+          ↑ Contents
+        </a>
+        <span className="font-['Office_Code_Pro:Medium',sans-serif] text-[12px] leading-none tracking-[1.4px] text-[#426249] md:text-[14px]">
           {section.number}
         </span>
         <h2 className="mt-3 font-['ABC_Gramercy:Regular',sans-serif] text-[26px] leading-[1] tracking-[-0.78px] md:text-[30px]">
@@ -527,7 +570,7 @@ function LegalSectionRow({ section }: { section: LegalSection }) {
 
 export function AuctionLegalPage() {
   return (
-    <div className="interfold-page-transition min-h-screen overflow-x-clip bg-white text-[#3a5e3c] md:pt-[63px]">
+    <div className="interfold-page-transition min-h-screen overflow-x-clip bg-white text-[#3a5e3c] xl:pt-[63px]">
       <main>
         <section className="scroll-mt-[63px] bg-white px-4 pb-[24px] pt-[20px] text-center md:px-8 md:pb-[32px] md:pt-[28px]" id="fold-auction-terms">
           <ScrollFadeIn className="mx-auto max-w-[760px]">
@@ -540,6 +583,8 @@ export function AuctionLegalPage() {
             </p>
           </ScrollFadeIn>
         </section>
+
+        <AuctionContents />
 
         <section className="bg-white px-4 pb-[64px] pt-[32px] md:px-8 md:pb-[96px] md:pt-[48px]">
           <div className="mx-auto max-w-[1052px]">

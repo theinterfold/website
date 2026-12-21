@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HeroImage, auctionHeroSources } from "./HeroImage";
 import { HoverArrowLink, UnderlinedArrowLink } from "./HoverArrowLink";
@@ -461,6 +461,12 @@ function ContractsCard() {
   // custom properties updated on pointer move (no React re-render).
   const cardRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!rotation) return;
+    const visible = cardRef.current?.querySelector<HTMLElement>("[data-face]:not([inert])");
+    visible?.querySelector<HTMLElement>("button, a[href]")?.focus({ preventScroll: true });
+  }, [rotation]);
+
   const pointerDefaults = {
     "--mx": "50%",
     "--my": "0%",
@@ -522,7 +528,7 @@ function ContractsCard() {
   return (
     <div
       ref={cardRef}
-      className={`aspect-[1.586/1] min-h-[560px] w-full [perspective:1600px] md:min-h-0 ${spinning ? "interfold-card-spinning" : ""}`}
+      className={`[&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-[#82f5ad] aspect-[1.586/1] min-h-[560px] w-full [perspective:1600px] md:min-h-0 ${spinning ? "interfold-card-spinning" : ""}`}
       onAnimationEnd={(event) => {
         if (event.animationName === "interfold-card-spin-blur") {
           setSpinning(false);
@@ -537,7 +543,7 @@ function ContractsCard() {
         style={{ transform: `rotateY(${rotation}deg)` }}
       >
         {/* Front — contracts */}
-        <div aria-hidden={flipped} className={`h-full [grid-area:1/1] [backface-visibility:hidden] ${flipped ? "pointer-events-none" : ""}`}>
+        <div data-face="contracts" {...(flipped ? { inert: "" } : {})} className={`h-full [grid-area:1/1] [backface-visibility:hidden] ${flipped ? "pointer-events-none" : ""}`}>
           <div className={shellClass}>
             <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-4 h-40 w-72 -translate-x-1/2 rounded-full bg-[#82f5ad]/12 blur-[100px]" />
             <div className="relative flex h-full flex-col">
@@ -605,7 +611,7 @@ function ContractsCard() {
         </div>
 
         {/* Back — credibility */}
-        <div aria-hidden={!flipped} className={`h-full [grid-area:1/1] [transform:rotateY(180deg)] [backface-visibility:hidden] ${flipped ? "" : "pointer-events-none"}`}>
+        <div data-face="audit" {...(!flipped ? { inert: "" } : {})} className={`h-full [grid-area:1/1] [transform:rotateY(180deg)] [backface-visibility:hidden] ${flipped ? "" : "pointer-events-none"}`}>
           <div className={shellClass}>
             <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-4 h-40 w-72 -translate-x-1/2 rounded-full bg-[#82f5ad]/10 blur-[100px]" />
             <div className="relative flex h-full flex-col">
@@ -700,6 +706,61 @@ function LinkGroup({ group }: { group: (typeof linkGroups)[number] }) {
   );
 }
 
+function AuctionStatus() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setOpen(false);
+      if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [open]);
+
+  return (
+    <div className="bg-[#121718] px-4 py-3 text-[#82f5ad] md:px-8">
+      <div className="mx-auto flex max-w-[1052px] items-center justify-center gap-x-3 text-center font-['Office_Code_Pro:Medium',sans-serif] text-[11px] uppercase leading-[1.4] tracking-[1.4px] md:text-[12px]">
+        {/* The status dot is gone: it was a liveness indicator, and nothing here is live. */}
+        <span>
+          {AUCTION.statusLead}
+          {/* Middle dot on one line at md and up; a hard break below it, where the
+              two halves would otherwise wrap mid-phrase. */}
+          <span className="hidden md:inline">{" \u00b7 "}</span>
+          <br className="md:hidden" />
+          {AUCTION.statusLeadSecondary}
+        </span>
+        <button
+          ref={trigger}
+          type="button"
+          aria-label="Claim information"
+          aria-controls="auction-claim-details"
+          aria-expanded={open}
+          onClick={() => setOpen(previous => !previous)}
+          className="relative flex size-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#82f5ad]/55 text-[12px] lowercase leading-none tracking-[-0.5px] transition-colors after:absolute after:inset-[-14px] hover:border-[#82f5ad] hover:bg-[#82f5ad] hover:text-[#121718] focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          i
+        </button>
+      </div>
+      <div
+        id="auction-claim-details"
+        aria-hidden={!open}
+        className="grid transition-[grid-template-rows] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+      >
+        <div className="overflow-hidden">
+          <div className="mx-auto mt-3 grid max-w-[520px] gap-1.5 text-balance border-t border-[#d9fce8]/25 pt-4 pb-1.5 text-center font-['ABC_Gramercy:Regular',sans-serif] text-[16px] leading-[1.26] text-[#d9fce8]">
+            {statusStripDetails.map(detail => <p key={detail}>{detail}</p>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function FoldAuctionPage() {
   return (
     <div className="interfold-page-transition min-h-screen overflow-x-clip bg-[#d9fce8] text-[#3a5e3c]">
@@ -721,40 +782,7 @@ export function FoldAuctionPage() {
           </div>
         </div>
 
-        {/* Status strip */}
-        <div className="bg-[#121718] px-4 py-3 text-[#82f5ad] md:px-8">
-          <div className="mx-auto flex max-w-[1052px] items-center justify-center gap-x-3 text-center font-['Office_Code_Pro:Medium',sans-serif] text-[11px] uppercase leading-[1.4] tracking-[1.4px] md:text-[12px]">
-            {/* The status dot is gone: it was a liveness indicator, and nothing here is live. */}
-            <span>
-              {AUCTION.statusLead}
-              {/* Middle dot on one line at md and up; a hard break below it, where the
-                  two halves would otherwise wrap mid-phrase. */}
-              <span className="hidden md:inline">{" \u00b7 "}</span>
-              <br className="md:hidden" />
-              {AUCTION.statusLeadSecondary}
-            </span>
-            <span className="group relative inline-flex">
-              <button
-                aria-label={`More details: ${statusStripDetails.join(", ")}`}
-                className="flex size-[18px] items-center justify-center rounded-full border-[1.5px] border-[#82f5ad]/55 text-[#82f5ad] transition-colors hover:border-[#82f5ad] hover:bg-[#82f5ad] hover:text-[#121718] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#82f5ad] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121718]"
-                type="button"
-              >
-                <span aria-hidden="true" className="font-['Office_Code_Pro:Medium',sans-serif] text-[12px] lowercase leading-none tracking-[-0.5px]">
-                  i
-                </span>
-              </button>
-              <span
-                className="pointer-events-none absolute left-1/2 top-[calc(100%+10px)] z-20 flex w-max max-w-[80vw] -translate-x-1/2 flex-col items-center gap-y-1 rounded-[6px] border border-[#82f5ad]/15 bg-[#121718] px-4 py-2.5 text-[11px] leading-[1.4] tracking-[1.2px] text-[#82f5ad] opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.35)] transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
-                role="tooltip"
-              >
-                <span aria-hidden="true" className="absolute -top-[5px] left-1/2 size-[10px] -translate-x-1/2 rotate-45 border-l border-t border-[#82f5ad]/15 bg-[#121718]" />
-                {statusStripDetails.map((detail) => (
-                  <span key={detail}>{detail}</span>
-                ))}
-              </span>
-            </span>
-          </div>
-        </div>
+        <AuctionStatus />
 
         {/* Hero copy */}
         <section className="bg-[#d9fce8] px-4 md:px-8 py-[64px] text-center md:py-[112px]">
